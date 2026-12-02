@@ -2,10 +2,6 @@
 
 What this fork is building next, in release order. Each release ships when CI is green; items move to the release notes once they are in.
 
-## 1.5: Developers and analytics
-
-Plausible, Dub, Resend, Linear and Supabase tiles; GitHub overview (notifications, open pull requests, stars); OpenCode usage from its local history; two AI plans on one tile.
-
 ## 1.6: System tiles
 
 Light/dark theme switch, notification center, show desktop, on-screen keyboard, recycle bin (size, empty), screenshot capture, battery variants (ring, dots, gauge), CPU and RAM rings, Bluetooth device batteries, a Do Not Disturb tile, weather variants (details, hourly, today and forecast), Now Playing variants (compact, mini, bar), wallpaper gallery.
