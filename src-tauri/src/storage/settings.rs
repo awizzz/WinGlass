@@ -100,6 +100,11 @@ pub struct ProviderConfig {
     pub stock_tickers: Vec<String>,
     /// Shopify shop, "mystore" or "mystore.myshopify.com".
     pub shopify_domain: String,
+    /// Plausible site id (its domain) and, for a self-hosted instance, its address.
+    pub plausible_site: String,
+    pub plausible_url: String,
+    /// Supabase project reference, the id in the project's dashboard URL.
+    pub supabase_project_ref: String,
     pub weather_latitude: f64,
     pub weather_longitude: f64,
     pub weather_city: String,
@@ -129,6 +134,9 @@ impl Default for ProviderConfig {
             crypto_pairs: vec!["BTCUSDT".into(), "ETHUSDT".into(), "SOLUSDT".into()],
             stock_tickers: vec!["AAPL".into(), "MSFT".into(), "NVDA".into()],
             shopify_domain: String::new(),
+            plausible_site: String::new(),
+            plausible_url: String::new(),
+            supabase_project_ref: String::new(),
             weather_latitude: 40.7128,
             weather_longitude: -74.0060,
             weather_city: "New York".into(),

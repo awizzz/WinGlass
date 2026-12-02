@@ -35,6 +35,11 @@ pub const KNOWN_SECRETS: &[&str] = &[
     "lemonsqueezy_api_key",
     "paddle_api_key",
     "gumroad_access_token",
+    "plausible_api_key",
+    "dub_api_key",
+    "resend_api_key",
+    "linear_api_key",
+    "supabase_access_token",
     "ics_urls",
 ];
 

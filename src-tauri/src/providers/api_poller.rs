@@ -16,7 +16,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::{accounts, ical_parser, markets, prayer_times, server, stores};
+use super::{accounts, devtools, ical_parser, markets, prayer_times, server, stores};
 use crate::AppState;
 use crate::storage::secrets;
 use crate::storage::settings::Settings;
@@ -25,6 +25,7 @@ pub const PROVIDERS: &[&str] = &[
     "claude", "chatgpt", "gemini", "grok", "deepseek", "glm", "stripe", "polar", "dodo", "datafast", "gmail", "x",
     "youtube", "instagram", "tiktok", "github", "leetcode", "api_counter", "weather", "calendar", "prayer", "server",
     "crypto", "stocks", "currency", "shopify", "lemonsqueezy", "paddle", "gumroad",
+    "plausible", "dub", "resend", "linear", "supabase", "github_overview", "opencode",
 ];
 
 #[derive(Debug, Clone, Serialize)]
@@ -597,7 +598,7 @@ async fn fetch_datafast(ctx: &Ctx) -> R<Outcome> {
 }
 
 /// Best-effort IANA name for the local zone (chrono only knows the offset); falls back to UTC.
-fn local_iana_zone() -> String {
+pub(crate) fn local_iana_zone() -> String {
     std::env::var("TZ").ok().filter(|z| z.parse::<chrono_tz::Tz>().is_ok()).unwrap_or_else(|| {
         let offset = Local::now().offset().local_minus_utc();
         if offset == 0 { "UTC".into() } else {
@@ -933,6 +934,36 @@ async fn fetch_store(ctx: &Ctx, id: &str) -> R<Outcome> {
     .map(Outcome::Data)
 }
 
+async fn fetch_devtool(ctx: &Ctx, id: &str) -> R<Outcome> {
+    let p = &ctx.settings.providers;
+    if id == "opencode" {
+        if !ctx.on_dock(&["opencode"]) {
+            return Ok(Outcome::Unconfigured(NOT_ON_DOCK.into()));
+        }
+        return tauri::async_runtime::spawn_blocking(devtools::opencode).await.map_err(|e| e.to_string())?.map(Outcome::Data);
+    }
+    let (secret, hint) = match id {
+        "plausible" => ("plausible_api_key", "Add your Plausible site and a Stats API key"),
+        "dub" => ("dub_api_key", "Add a Dub API key"),
+        "resend" => ("resend_api_key", "Add a Resend API key (full access lists emails)"),
+        "linear" => ("linear_api_key", "Add a Linear personal API key"),
+        "supabase" => ("supabase_access_token", "Add a Supabase access token and your project reference"),
+        _ => ("github_token", "Add a GitHub token (read:user, notifications, repo)"),
+    };
+    let Some(key) = ctx.secret(secret) else {
+        return Ok(Outcome::Unconfigured(hint.into()));
+    };
+    match id {
+        "plausible" if p.plausible_site.trim().is_empty() => Ok(Outcome::Unconfigured(hint.into())),
+        "plausible" => devtools::plausible(&p.plausible_url, &p.plausible_site, &key).await.map(Outcome::Data),
+        "dub" => devtools::dub(&key).await.map(Outcome::Data),
+        "resend" => devtools::resend(&key).await.map(Outcome::Data),
+        "linear" => devtools::linear(&key).await.map(Outcome::Data),
+        "supabase" => devtools::supabase(&p.supabase_project_ref, &key).await.map(Outcome::Data),
+        _ => devtools::github_overview(&key).await.map(Outcome::Data),
+    }
+}
+
 async fn fetch_server(ctx: &Ctx) -> R<Outcome> {
     let url = ctx.settings.providers.server_url.trim();
     if url.is_empty() {
@@ -1215,6 +1246,7 @@ fn simulate(id: &str, settings: &Settings) -> Option<Value> {
         "lemonsqueezy" => sim_revenue("Lemon Squeezy", 1320.0, goal),
         "paddle" => sim_revenue("Paddle", 1880.0, goal),
         "gumroad" => sim_revenue("Gumroad", 640.0, goal),
+        "plausible" | "dub" | "resend" | "linear" | "supabase" | "github_overview" | "opencode" => devtools::simulate(id)?,
         _ => return None,
     })
 }
@@ -1251,6 +1283,7 @@ async fn fetch_one(ctx: &Ctx, id: &str) -> R<Outcome> {
         "stocks" => fetch_stocks(ctx).await,
         "currency" => fetch_currency(ctx).await,
         "shopify" | "lemonsqueezy" | "paddle" | "gumroad" => fetch_store(ctx, id).await,
+        "plausible" | "dub" | "resend" | "linear" | "supabase" | "github_overview" | "opencode" => fetch_devtool(ctx, id).await,
         other => Err(format!("unknown provider '{other}'")),
     }
 }
