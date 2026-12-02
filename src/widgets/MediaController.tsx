@@ -334,11 +334,13 @@ export function MediaController({ span }: WidgetProps) {
     ipc.mediaCommand(action).catch((e) => setError(errorMessage(e)));
   };
 
-  const openLiner = () => {
+  // Idle: launches Liner. Playing: brings the player behind the session to the front.
+  const openSource = () => {
     setError(null);
     // "Liner is not installed" is expected for people who use another player: stay quiet.
-    ipc.mediaOpenSource().catch((e) => media.isLiner && setError(errorMessage(e)));
+    ipc.mediaOpenSource().catch((e) => media.available && setError(errorMessage(e)));
   };
+  const showSource = media.sourceName ? t("media.showPlayer", { name: media.sourceName }) : t("media.showThePlayer");
 
   const artInner = media.thumbnail ? (
     <img src={media.thumbnail} alt="" className="h-full w-full object-cover" draggable={false} />
@@ -355,7 +357,7 @@ export function MediaController({ span }: WidgetProps) {
       aria-label={media.isLiner ? t("media.showLiner") : t("media.openLiner")}
       onClick={(e) => {
         e.stopPropagation();
-        openLiner();
+        openSource();
       }}
     >
       {artInner}
@@ -401,7 +403,7 @@ export function MediaController({ span }: WidgetProps) {
     </button>
   );
 
-  const secondLine = media.artist || sourceName(media.sourceApp);
+  const secondLine = media.artist || media.sourceName || sourceName(media.sourceApp);
   const state = playing ? t("media.playing") : t("media.paused");
   const transport = (
     <>
@@ -465,9 +467,9 @@ export function MediaController({ span }: WidgetProps) {
           <SkipForward size={18} fill="currentColor" />
         </button>
       </div>
-      {media.isLiner && (
-        <button className="lb-icon-btn lb-focus mt-3 h-8 w-full text-[12px] font-semibold" style={{ background: "var(--lb-track)" }} onClick={openLiner}>
-          {t("media.showLiner")}
+      {media.available && (
+        <button className="lb-icon-btn lb-focus mt-3 h-8 w-full text-[12px] font-semibold" style={{ background: "var(--lb-track)" }} onClick={openSource}>
+          {showSource}
         </button>
       )}
       <button className="lb-icon-btn lb-focus mt-2 flex h-8 w-full items-center justify-center gap-1.5 text-[12px] font-semibold" style={{ background: "var(--lb-track)" }} onClick={detach}>
@@ -489,7 +491,7 @@ export function MediaController({ span }: WidgetProps) {
             aria-label={media.isLiner ? t("media.showLiner") : t("media.openLiner")}
             onClick={(e) => {
               e.stopPropagation();
-              openLiner();
+              openSource();
             }}
           />
         )}

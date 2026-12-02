@@ -356,6 +356,8 @@ const en = {
   "media.detach": "Detach to desktop",
   "media.attach": "Put back in the dock",
   "media.openLiner": "Open Liner",
+  "media.showPlayer": "Show {name}",
+  "media.showThePlayer": "Show the player",
 
   // ------------------------------------------------------------ screen time
   "screenTime.label": "Screen Time",
@@ -1163,6 +1165,8 @@ const fr: Dictionary = {
   "media.detach": "Détacher sur le bureau",
   "media.attach": "Remettre dans le dock",
   "media.openLiner": "Ouvrir Liner",
+  "media.showPlayer": "Afficher {name}",
+  "media.showThePlayer": "Afficher le lecteur",
 
   // ------------------------------------------------------------ screen time
   "screenTime.label": "Temps d'écran",

@@ -490,6 +490,8 @@ export interface MediaState {
   status: "Playing" | "Paused" | "Stopped" | "Closed" | "Opened" | "Changing" | "Unknown" | "";
   sourceApp: string;
   isLiner: boolean;
+  /** Player name for « Show Spotify » (empty when unknown). */
+  sourceName: string;
   thumbnail: string | null;
   canNext: boolean;
   canPrevious: boolean;

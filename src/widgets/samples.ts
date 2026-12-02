@@ -138,6 +138,7 @@ export const SAMPLE_MEDIA: MediaState = {
   status: "Playing",
   sourceApp: "Liner.exe",
   isLiner: true,
+  sourceName: "Liner",
   thumbnail: null,
   canNext: true,
   canPrevious: true,

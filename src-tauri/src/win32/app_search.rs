@@ -686,6 +686,13 @@ pub fn open_path(path: &str) -> Result<(), String> {
     }
 }
 
+/// Display name of an indexed launch target. Never builds the index: callers on a hot path only
+/// read what is already there.
+pub fn indexed_name(path: &str) -> Option<String> {
+    let entries = INDEX.lock().as_ref().map(|(_, entries)| entries.clone())?;
+    entries.iter().find(|e| e.hit.path.eq_ignore_ascii_case(path)).map(|e| e.hit.name.clone())
+}
+
 /// True when `path` is something the index produced (the launcher only launches those).
 pub fn is_indexed(path: &str) -> bool {
     let wanted = path.to_ascii_lowercase();

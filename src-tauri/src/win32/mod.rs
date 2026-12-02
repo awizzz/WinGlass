@@ -8,6 +8,7 @@ pub mod genie;
 pub mod guardian;
 pub mod liner;
 pub mod media_smtc;
+pub mod media_source;
 pub mod memory;
 pub mod microphone;
 pub mod os;

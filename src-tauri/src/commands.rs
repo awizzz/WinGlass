@@ -474,14 +474,14 @@ pub async fn media_pause() -> Result<(), String> {
     blocking(|| media_smtc::send(MediaCommand::Pause)).await
 }
 
-/// Artwork click: focus the running Liner window, or launch Liner. Other sources have no
-/// reliable window to target, so they are left alone.
+/// « Show the player »: the app behind the current media session (Spotify, a browser, a Store
+/// app…), or Liner, which is also launched when nothing plays.
 #[tauri::command]
 pub async fn media_open_source() -> Result<String, String> {
     blocking(|| {
         let state = media_smtc::latest();
         if state.available && !state.is_liner {
-            return Err("only the Liner player can be focused from the dock".into());
+            return crate::win32::media_source::open(&state.source_app).map(|()| "focused".to_string());
         }
         liner::focus_or_launch().map(|outcome| match outcome {
             liner::OpenOutcome::Focused => "focused".to_string(),

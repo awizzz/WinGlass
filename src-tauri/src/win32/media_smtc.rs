@@ -103,6 +103,8 @@ pub struct MediaState {
     pub source_app: String,
     /// The source is the Liner desktop player (drives the badge and artwork click).
     pub is_liner: bool,
+    /// Player name for « Show Spotify » (empty when unknown).
+    pub source_name: String,
     pub thumbnail: Option<String>,
     pub can_next: bool,
     pub can_previous: bool,
@@ -357,6 +359,7 @@ impl Poller {
                 status: Status::Unknown.name().to_string(),
                 source_app: "Liner.exe".into(),
                 is_liner: true,
+                source_name: liner::APP_NAME.into(),
                 can_next: true,
                 can_previous: true,
                 ..Default::default()
@@ -400,7 +403,9 @@ impl Poller {
         self.idle_polls = 0;
         self.windowed = None;
 
-        let mut state = MediaState { available: true, is_liner: liner::is_liner_aumid(&aumid), source_app: aumid, ..Default::default() };
+        let is_liner = liner::is_liner_aumid(&aumid);
+        let source_name = if is_liner { liner::APP_NAME.to_string() } else { super::media_source::label(&aumid) };
+        let mut state = MediaState { available: true, is_liner, source_name, source_app: aumid, ..Default::default() };
         if let Ok(props) = session.TryGetMediaPropertiesAsync().and_then(|op| op.join()) {
             state.title = props.Title().map(|s| s.to_string()).unwrap_or_default();
             state.artist = props.Artist().map(|s| s.to_string()).unwrap_or_default();

@@ -30,6 +30,7 @@ export const EMPTY_MEDIA: MediaState = {
   status: "",
   sourceApp: "",
   isLiner: false,
+  sourceName: "",
   thumbnail: null,
   canNext: false,
   canPrevious: false,
