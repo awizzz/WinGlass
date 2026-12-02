@@ -13,6 +13,7 @@ Pinned and open apps, built-in search, music, calendar, AI usage, system stats, 
 ## What this fork changes
 
 - **Updates come from this repository.** Builds are signed with this fork's own updater key, so the original's releases never overwrite them, and the other way round.
+- **A Server widget.** CPU, memory, disk and the state of every Docker container, PM2 process and systemd unit on a Linux server, read by a small agent you run there ([server/](server/README.md)). The tile turns red when something you expect to run is down.
 - **"Show the player" works with any player.** The Now Playing flyout brings Spotify, your browser, AIMP, VLC or a Store app to the front. The original only knew Liner.
 - **Dependencies stay patched.** CI runs the backend tests, Clippy and `cargo audit` on every change.
 
