@@ -3,6 +3,18 @@
 import {
   Activity,
   Server,
+  Binary,
+  Calendar1,
+  CalendarFold,
+  CalendarRange,
+  CircleGauge,
+  Clock4,
+  Clock8,
+  CloudSun as CloudSunIcon,
+  Earth,
+  GalleryHorizontal,
+  Grip,
+  TimerReset,
   AppWindow,
   BatteryFull,
   Bot,
@@ -51,6 +63,21 @@ import { ChatGptWidget, ClaudeWidget, DeepSeekWidget, GeminiWidget, GlmWidget, G
 import { CalendarWidget } from "./CalendarWidget";
 import { ApiCounterWidget, GithubWidget, LeetcodeWidget } from "./DevWidgets";
 import { ServerWidget } from "./ServerWidget";
+import {
+  AnalogMinimalWidget,
+  ClockWeatherWidget,
+  DateWidget,
+  DayNumberWidget,
+  DayProgressWidget,
+  FlipClockWidget,
+  MonthProgressWidget,
+  SegmentClockWidget,
+  TimerWidget,
+  TodayWidget,
+  WeekStripWidget,
+  WorldTimeWidget,
+  YearProgressWidget,
+} from "./ClockWidgets";
 import { MediaController } from "./MediaController";
 import { PinnedRunningApps } from "./PinnedRunningApps";
 import { DataFastWidget, DodoWidget, PolarWidget, StripeWidget } from "./RevenueWidgets";
@@ -131,6 +158,20 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: "leetcode", name: "LeetCode", description: "Problems solved and daily streak", category: "Developer", sizes: S12, defaultSize: "2x1", icon: Code, keywords: ["algorithms", "streak"], providerId: "leetcode", component: LeetcodeWidget },
   { id: "api-counter", name: "API Counter", description: "Any JSON endpoint metric", category: "Developer", sizes: S12, defaultSize: "1x1", icon: Activity, keywords: ["webhook", "metric", "json"], providerId: "api_counter", component: ApiCounterWidget },
   { id: "server", name: "Server", description: "CPU, memory, disk and services of your server", category: "Developer", sizes: S123, defaultSize: "2x1", icon: Server, keywords: ["vps", "serveur", "docker", "pm2", "systemd", "uptime", "monitoring"], providerId: "server", component: ServerWidget },
+  // Clocks (awizz fork)
+  { id: "flip-clock", name: "Flip Clock", description: "Split-flap digits that turn over every minute", category: "Clocks", sizes: ["1x1", "2x1"], defaultSize: "2x1", icon: GalleryHorizontal, keywords: ["flip", "volets", "horloge", "clock", "time", "heure"], component: FlipClockWidget },
+  { id: "segment-clock", name: "Segment Clock", description: "The time on a seven-segment LED display", category: "Clocks", sizes: S123, defaultSize: "2x1", icon: Binary, keywords: ["led", "digital", "segments", "réveil", "alarm clock", "heure"], component: SegmentClockWidget },
+  { id: "analog-minimal", name: "Analog Minimal", description: "Hands and hour ticks on a black face", category: "Clocks", sizes: ["1x1"], defaultSize: "1x1", icon: Clock8, keywords: ["analog", "analogique", "cadran", "aiguilles", "watch"], component: AnalogMinimalWidget },
+  { id: "date", name: "Date", description: "Today's date, set large", category: "Clocks", sizes: S123, defaultSize: "2x1", icon: Calendar1, keywords: ["date", "jour", "today", "week"], component: DateWidget },
+  { id: "day-number", name: "Day Number", description: "Today as a tear-off calendar page", category: "Clocks", sizes: ["1x1", "2x1"], defaultSize: "1x1", icon: CalendarFold, keywords: ["calendar", "éphéméride", "page", "jour"], component: DayNumberWidget },
+  { id: "world-time", name: "World Time", description: "One more city in big digits, with its offset", category: "Clocks", sizes: ["1x1", "2x1"], defaultSize: "2x1", icon: Earth, keywords: ["time zone", "fuseau", "city", "ville", "world"], component: WorldTimeWidget },
+  { id: "today", name: "Today", description: "Weekday, date, time and weather in one tile", category: "Clocks", sizes: ["2x1", "3x1"], defaultSize: "2x1", icon: Clock4, keywords: ["aujourd'hui", "weather", "météo", "date", "time"], component: TodayWidget },
+  { id: "week-strip", name: "7 Days", description: "This week as a strip, today highlighted", category: "Clocks", sizes: ["2x1", "3x1"], defaultSize: "2x1", icon: CalendarRange, keywords: ["week", "semaine", "days", "jours"], component: WeekStripWidget },
+  { id: "clock-weather", name: "Clock & Weather", description: "Time, date and temperature as three colour blocks", category: "Clocks", sizes: ["2x1", "3x1"], defaultSize: "2x1", icon: CloudSunIcon, keywords: ["weather", "météo", "temperature", "blocks"], component: ClockWeatherWidget },
+  { id: "day-progress", name: "Day Progress", description: "How much of today is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "day", "jour"], component: DayProgressWidget },
+  { id: "month-progress", name: "Month Progress", description: "How much of the month is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "month", "mois"], component: MonthProgressWidget },
+  { id: "year-progress", name: "Year Progress", description: "The year as a grid of dots, filling up", category: "Clocks", sizes: S123, defaultSize: "3x1", icon: Grip, keywords: ["progress", "progression", "year", "année", "dots"], component: YearProgressWidget },
+  { id: "timer", name: "Timer", description: "A countdown with saved lengths", category: "Clocks", sizes: S12, defaultSize: "1x1", icon: TimerReset, keywords: ["countdown", "minuteur", "compte à rebours", "minuterie"], component: TimerWidget },
 
   { id: "quick-toggles", name: "Quick Toggles", description: "Wi-Fi, Bluetooth, Hotspot and Focus", category: "System", sizes: S23, defaultSize: "2x1", icon: ToggleRight, keywords: ["wifi", "bluetooth", "hotspot", "dnd", "radio"], component: QuickTogglesWidget },
   { id: "cpu", name: "CPU", description: "Processor load sparkline", category: "System", sizes: S123, defaultSize: "1x1", icon: Cpu, keywords: ["processor", "load"], component: CpuWidget },
@@ -160,7 +201,7 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: "stopwatch", name: "Stopwatch", description: "Start, pause and reset", category: "Utilities", sizes: S12, defaultSize: "1x1", icon: Watch, keywords: ["timer", "lap"], component: StopwatchWidget },
 ];
 
-export const CATEGORIES: WidgetCategory[] = ["Apps", "AI", "Media", "Productivity", "Revenue", "Social", "Developer", "System", "Utilities"];
+export const CATEGORIES: WidgetCategory[] = ["Apps", "AI", "Media", "Productivity", "Revenue", "Social", "Developer", "System", "Utilities", "Clocks"];
 
 const BY_ID = new Map(WIDGETS.map((w) => [w.id, w]));
 

@@ -203,7 +203,8 @@ export type WidgetCategory =
   | "Social"
   | "Developer"
   | "System"
-  | "Utilities";
+  | "Utilities"
+  | "Clocks";
 
 export interface LayoutItem {
   instanceId: string;
