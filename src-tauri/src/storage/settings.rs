@@ -241,6 +241,10 @@ pub struct Settings {
     pub lock_dock: bool,
     /// Fork: the Windows button at the start of the dock.
     pub show_start_button: bool,
+    /// Fork: maximized windows stop above the dock (it reserves its band, like the taskbar).
+    pub reserve_space: bool,
+    /// Fork: Win+1 … Win+0 open the dock's apps.
+    pub app_hotkeys: bool,
     /// Liquid-glass refraction strength multiplier (0.5 .. 2, 1 = calibrated default).
     pub glass_refraction: f64,
     /// Settings document revision, see `Settings::parse`.
@@ -289,6 +293,8 @@ impl Default for Settings {
             app_icon_size: "medium".into(),
             lock_dock: false,
             show_start_button: true,
+            reserve_space: true,
+            app_hotkeys: true,
             glass_refraction: 1.0,
             schema: SCHEMA,
             pomodoro_focus_minutes: 25,

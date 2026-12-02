@@ -84,6 +84,8 @@ const SETTING_INDEX: Array<{ tab: Tab; label: TranslationKey; hint?: Translation
   { tab: "general", label: "settings.appIndicator", hint: "settings.appIndicatorHint" },
   { tab: "general", label: "settings.appIconSize" },
   { tab: "general", label: "settings.lockDock", hint: "settings.lockDockHint" },
+  { tab: "general", label: "settings.reserveSpace", hint: "settings.reserveSpaceHint" },
+  { tab: "general", label: "settings.appHotkeys", hint: "settings.appHotkeysHint" },
   { tab: "general", label: "settings.hideFullscreen", hint: "settings.hideFullscreenHint" },
   { tab: "general", label: "settings.macosWindowAnimation", hint: "settings.macosWindowAnimationHint" },
   { tab: "general", label: "settings.launchAtLogin" },
@@ -382,6 +384,12 @@ function GeneralTab({ s }: { s: Settings }) {
             ]}
             onChange={(appIconSize) => update((x) => ({ ...x, appIconSize }))}
           />
+        </Row>
+        <Row label={t("settings.reserveSpace")} hint={t("settings.reserveSpaceHint")}>
+          <Toggle label={t("settings.reserveSpace")} checked={s.reserveSpace ?? true} onChange={(v) => update((x) => ({ ...x, reserveSpace: v }))} />
+        </Row>
+        <Row label={t("settings.appHotkeys")} hint={t("settings.appHotkeysHint")}>
+          <Toggle label={t("settings.appHotkeys")} checked={s.appHotkeys ?? true} onChange={(v) => update((x) => ({ ...x, appHotkeys: v }))} />
         </Row>
         <Row label={t("settings.startButton")} hint={t("settings.startButtonHint")}>
           <Toggle label={t("settings.startButton")} checked={s.showStartButton ?? true} onChange={(v) => update((x) => ({ ...x, showStartButton: v }))} />
@@ -1242,6 +1250,8 @@ const APPEARANCE_DEFAULTS: Partial<Settings> = {
   appIconSize: "medium",
   lockDock: false,
   showStartButton: true,
+  reserveSpace: true,
+  appHotkeys: true,
   glassRefraction: 1,
 };
 

@@ -136,6 +136,10 @@ export interface Settings {
   lockDock?: boolean;
   /** Fork: the Windows button at the start of the dock. */
   showStartButton?: boolean;
+  /** Fork: maximized windows stop above the dock. */
+  reserveSpace?: boolean;
+  /** Fork: Win+1 … Win+0 open the dock's apps. */
+  appHotkeys?: boolean;
   /** Liquid-glass refraction multiplier, 0.5 .. 2 (1 = calibrated). */
   glassRefraction: number;
   pomodoroFocusMinutes: number;
