@@ -3,6 +3,13 @@
 import {
   Activity,
   Server,
+  Bitcoin,
+  CandlestickChart,
+  ChartLine,
+  Coins,
+  ShoppingBag,
+  Store,
+  Wallet,
   Binary,
   Calendar1,
   CalendarFold,
@@ -78,6 +85,18 @@ import {
   WorldTimeWidget,
   YearProgressWidget,
 } from "./ClockWidgets";
+import {
+  CryptoWidget,
+  CurrencyWidget,
+  GumroadWidget,
+  LemonSqueezyWidget,
+  PaddleWidget,
+  RevenueChartWidget,
+  ShopifyWidget,
+  StockChartWidget,
+  StockWatchlistWidget,
+  TotalRevenueWidget,
+} from "./MarketWidgets";
 import { MediaController } from "./MediaController";
 import { PinnedRunningApps } from "./PinnedRunningApps";
 import { DataFastWidget, DodoWidget, PolarWidget, StripeWidget } from "./RevenueWidgets";
@@ -171,6 +190,17 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: "day-progress", name: "Day Progress", description: "How much of today is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "day", "jour"], component: DayProgressWidget },
   { id: "month-progress", name: "Month Progress", description: "How much of the month is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "month", "mois"], component: MonthProgressWidget },
   { id: "year-progress", name: "Year Progress", description: "The year as a grid of dots, filling up", category: "Clocks", sizes: S123, defaultSize: "3x1", icon: Grip, keywords: ["progress", "progression", "year", "année", "dots"], component: YearProgressWidget },
+  // Markets and stores (awizz fork)
+  { id: "crypto", name: "Crypto", description: "A coin's price, its 24-hour change and the day's line, from Binance", category: "Markets", sizes: S123, defaultSize: "2x1", icon: Bitcoin, keywords: ["bitcoin", "btc", "eth", "binance", "crypto", "coin"], providerId: "crypto", component: CryptoWidget },
+  { id: "stock-chart", name: "Stock Chart", description: "One ticker with today's line", category: "Markets", sizes: S123, defaultSize: "2x1", icon: CandlestickChart, keywords: ["stocks", "bourse", "actions", "ticker", "nasdaq", "yahoo"], providerId: "stocks", component: StockChartWidget },
+  { id: "stock-watchlist", name: "Stock Watchlist", description: "Your tickers at a glance", category: "Markets", sizes: ["2x1", "3x1"], defaultSize: "3x1", icon: ChartLine, keywords: ["stocks", "bourse", "actions", "watchlist", "suivi"], providerId: "stocks", component: StockWatchlistWidget },
+  { id: "currency", name: "Currency", description: "Convert between currencies at today's rates", category: "Markets", sizes: S12, defaultSize: "2x1", icon: Coins, keywords: ["devise", "taux", "exchange", "convert", "euro", "dollar"], providerId: "currency", component: CurrencyWidget },
+  { id: "shopify", name: "Shopify", description: "Net sales, last 30 days", category: "Revenue", sizes: S123, defaultSize: "2x1", icon: ShoppingBag, keywords: ["store", "boutique", "sales", "ventes"], providerId: "shopify", component: ShopifyWidget },
+  { id: "lemonsqueezy", name: "Lemon Squeezy", description: "Revenue after tax and refunds, 30 days", category: "Revenue", sizes: S123, defaultSize: "2x1", icon: Store, keywords: ["lemon", "store", "sales"], providerId: "lemonsqueezy", component: LemonSqueezyWidget },
+  { id: "paddle", name: "Paddle", description: "Earnings from Paddle transactions, 30 days", category: "Revenue", sizes: S123, defaultSize: "2x1", icon: Store, keywords: ["payments", "saas", "sales"], providerId: "paddle", component: PaddleWidget },
+  { id: "gumroad", name: "Gumroad", description: "What you kept from Gumroad sales, 30 days", category: "Revenue", sizes: S123, defaultSize: "2x1", icon: Store, keywords: ["creator", "sales", "ventes"], providerId: "gumroad", component: GumroadWidget },
+  { id: "total-revenue", name: "Total Revenue", description: "Every connected store over 30 days, and the month's pace against your goal", category: "Revenue", sizes: S123, defaultSize: "3x1", icon: Wallet, keywords: ["revenue", "revenu", "total", "goal", "objectif", "mrr"], component: TotalRevenueWidget },
+  { id: "revenue-chart", name: "Revenue Chart", description: "One store or all of them as a 14-day line", category: "Revenue", sizes: ["2x1", "3x1"], defaultSize: "2x1", icon: ChartLine, keywords: ["chart", "courbe", "graph", "revenue", "week"], component: RevenueChartWidget },
   { id: "timer", name: "Timer", description: "A countdown with saved lengths", category: "Clocks", sizes: S12, defaultSize: "1x1", icon: TimerReset, keywords: ["countdown", "minuteur", "compte à rebours", "minuterie"], component: TimerWidget },
 
   { id: "quick-toggles", name: "Quick Toggles", description: "Wi-Fi, Bluetooth, Hotspot and Focus", category: "System", sizes: S23, defaultSize: "2x1", icon: ToggleRight, keywords: ["wifi", "bluetooth", "hotspot", "dnd", "radio"], component: QuickTogglesWidget },
@@ -201,7 +231,7 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: "stopwatch", name: "Stopwatch", description: "Start, pause and reset", category: "Utilities", sizes: S12, defaultSize: "1x1", icon: Watch, keywords: ["timer", "lap"], component: StopwatchWidget },
 ];
 
-export const CATEGORIES: WidgetCategory[] = ["Apps", "AI", "Media", "Productivity", "Revenue", "Social", "Developer", "System", "Utilities", "Clocks"];
+export const CATEGORIES: WidgetCategory[] = ["Apps", "AI", "Media", "Productivity", "Revenue", "Social", "Developer", "System", "Utilities", "Clocks", "Markets"];
 
 const BY_ID = new Map(WIDGETS.map((w) => [w.id, w]));
 

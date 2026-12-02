@@ -4,7 +4,10 @@
 import type {
   AiUsageData,
   ApiCounterData,
+  CryptoData,
+  CurrencyData,
   ServerData,
+  StocksData,
   CalendarData,
   GithubData,
   GmailData,
@@ -72,6 +75,25 @@ export const SAMPLE_PROVIDER_DATA: Partial<Record<ProviderId, unknown>> = {
   stripe: revenue("Stripe", 3012),
   polar: revenue("Polar", 8551),
   dodo: revenue("Dodo Payments", 1180),
+  shopify: revenue("Shopify", 2140),
+  lemonsqueezy: revenue("Lemon Squeezy", 1320),
+  paddle: revenue("Paddle", 1880),
+  gumroad: revenue("Gumroad", 640),
+  crypto: {
+    pairs: [
+      { symbol: "BTCUSDT", base: "BTC", quote: "USDT", price: 97_412.5, changePercent: 2.41, high: 98_100, low: 94_870, line: Array.from({ length: 48 }, (_, i) => 96_000 + 900 * Math.sin(i / 5) + 300 * Math.cos(i / 2)) },
+      { symbol: "ETHUSDT", base: "ETH", quote: "USDT", price: 3_612.8, changePercent: -1.12, high: 3_701, low: 3_580, line: Array.from({ length: 48 }, (_, i) => 3_640 - 30 * Math.sin(i / 6)) },
+      { symbol: "SOLUSDT", base: "SOL", quote: "USDT", price: 231.4, changePercent: 4.86, high: 233, low: 219, line: Array.from({ length: 48 }, (_, i) => 222 + i * 0.2 + 2 * Math.sin(i / 3)) },
+    ],
+  } satisfies CryptoData,
+  stocks: {
+    quotes: [
+      { symbol: "AAPL", name: "Apple Inc.", currency: "USD", price: 241.18, previousClose: 238.02, changePercent: 1.33, line: Array.from({ length: 40 }, (_, i) => 238 + i * 0.08 + Math.sin(i / 3)) },
+      { symbol: "MSFT", name: "Microsoft Corporation", currency: "USD", price: 452.6, previousClose: 455.9, changePercent: -0.72, line: Array.from({ length: 40 }, (_, i) => 456 - i * 0.08 + Math.sin(i / 4)) },
+      { symbol: "NVDA", name: "NVIDIA Corporation", currency: "USD", price: 141.9, previousClose: 138.4, changePercent: 2.53, line: Array.from({ length: 40 }, (_, i) => 138.5 + i * 0.09 + 0.6 * Math.sin(i / 2)) },
+    ],
+  } satisfies StocksData,
+  currency: { base: "USD", rates: { USD: 1, EUR: 0.948, GBP: 0.786, JPY: 150.2, CHF: 0.882, CAD: 1.402 }, updated: 0 } satisfies CurrencyData,
   datafast: revenue("DataFast", 2980),
   gmail: { unread: 4, today: 9, account: "you@example.com" } satisfies GmailData,
   x: social("@winglass", 12480, 37),

@@ -16,7 +16,7 @@ function Delta({ value }: { value: number }) {
   );
 }
 
-function RevenueWidget(props: WidgetProps & { providerId: ProviderId; name: string }) {
+export function RevenueWidget(props: WidgetProps & { providerId: ProviderId; name: string }) {
   const { span, providerId, name } = props;
   const { t } = useI18n();
   const view = useProvider<RevenueData>(providerId);

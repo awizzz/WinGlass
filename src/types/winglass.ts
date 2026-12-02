@@ -78,6 +78,9 @@ export interface ProviderSettings {
   apiCounterLabel: string;
   serverUrl: string;
   serverLabel: string;
+  cryptoPairs: string[];
+  stockTickers: string[];
+  shopifyDomain: string;
   weatherLatitude: number;
   weatherLongitude: number;
   weatherCity: string;
@@ -204,7 +207,8 @@ export type WidgetCategory =
   | "Developer"
   | "System"
   | "Utilities"
-  | "Clocks";
+  | "Clocks"
+  | "Markets";
 
 export interface LayoutItem {
   instanceId: string;
@@ -255,7 +259,14 @@ export type ProviderId =
   | "weather"
   | "calendar"
   | "prayer"
-  | "server";
+  | "server"
+  | "crypto"
+  | "stocks"
+  | "currency"
+  | "shopify"
+  | "lemonsqueezy"
+  | "paddle"
+  | "gumroad";
 
 export type ProviderStatus = "unconfigured" | "ok" | "error" | "simulated";
 
@@ -346,6 +357,44 @@ export interface ServerService {
   expected: boolean;
   status: string;
   restarts: number | null;
+}
+
+export interface CryptoPair {
+  symbol: string;
+  base: string;
+  quote: string;
+  price: number;
+  changePercent: number;
+  high: number | null;
+  low: number | null;
+  /** Close prices, quarter-hourly over the last 24 h. */
+  line: number[];
+}
+
+export interface CryptoData {
+  pairs: CryptoPair[];
+}
+
+export interface StockQuote {
+  symbol: string;
+  name: string;
+  currency: string;
+  price: number;
+  previousClose: number | null;
+  changePercent: number;
+  /** Today's 5-minute closes. */
+  line: number[];
+}
+
+export interface StocksData {
+  quotes: StockQuote[];
+}
+
+/** Rates against `base` (USD), from open.er-api.com; `updated` is a Unix time in seconds. */
+export interface CurrencyData {
+  base: string;
+  rates: Record<string, number>;
+  updated: number;
 }
 
 /** « Server » widget, from server/winglass-agent.mjs. Byte counts for memory and disk. */

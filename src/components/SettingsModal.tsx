@@ -110,6 +110,9 @@ const SETTING_INDEX: Array<{ tab: Tab; label: TranslationKey; hint?: Translation
   { tab: "integrations", label: "settings.gmailAddress", hint: "settings.gmailAddressHint" },
   { tab: "integrations", label: "settings.endpointUrl" },
   { tab: "integrations", label: "settings.serverUrl", hint: "settings.serverDesc" },
+  { tab: "integrations", label: "settings.cryptoPairs", hint: "settings.marketsDesc" },
+  { tab: "integrations", label: "settings.stockTickers", hint: "settings.marketsDesc" },
+  { tab: "integrations", label: "settings.shopifyDomain" },
   { tab: "integrations", label: "settings.jsonPath" },
   { tab: "integrations", label: "settings.revenueGoal", hint: "settings.revenueGoalHint" },
   { tab: "integrations", label: "settings.deepseekBudget", hint: "settings.deepseekBudgetHint" },
@@ -682,6 +685,10 @@ const OTHER_ACCOUNTS: AccountSpec[] = [
   { id: "stripe", name: "Stripe", fields: [{ name: "stripe_api_key", label: "account.stripe.key", hint: "rk_live_…" }] },
   { id: "polar", name: "Polar", fields: [{ name: "polar_access_token", label: "account.polar.token" }] },
   { id: "dodo", name: "Dodo Payments", fields: [{ name: "dodo_api_key", label: "account.apiKey" }] },
+  { id: "shopify", name: "Shopify", fields: [{ name: "shopify_access_token", label: "account.shopify.token", hint: "shpat_…" }], note: "account.shopify.note" },
+  { id: "lemonsqueezy", name: "Lemon Squeezy", fields: [{ name: "lemonsqueezy_api_key", label: "account.apiKey" }] },
+  { id: "paddle", name: "Paddle", fields: [{ name: "paddle_api_key", label: "account.paddle.key", hint: "pdl_live_apikey_…" }] },
+  { id: "gumroad", name: "Gumroad", fields: [{ name: "gumroad_access_token", label: "account.gumroad.token" }] },
   { id: "datafast", name: "DataFast", fields: [{ name: "datafast_api_key", label: "account.datafast.key", hint: "df_…" }] },
   { id: "gmail", name: "Gmail", fields: [{ name: "gmail_oauth_token", label: "account.gmail.oauth" }, { name: "gmail_app_password", label: "account.gmail.appPassword" }] },
   { id: "x", name: "X", fields: [{ name: "x_bearer_token", label: "account.x.token" }] },
@@ -976,6 +983,17 @@ function IntegrationsTab({ s }: { s: Settings }) {
         <div className="rounded-lg p-3" style={{ background: "var(--lb-card)" }}>
           <SecretInput field={{ name: "api_counter_token", label: "settings.bearerToken" }} isSet={names.includes("api_counter_token")} onSaved={setNames} />
         </div>
+      </Section>
+      <Section title={t("settings.markets")} description={t("settings.marketsDesc")}>
+        <Row label={t("settings.cryptoPairs")} hint={t("settings.cryptoPairsHint")}>
+          <CommitInput width={220} value={(p.cryptoPairs ?? []).join(", ")} placeholder="BTCUSDT, ETHUSDT" onCommit={(v) => setP({ cryptoPairs: v.split(/[,\s]+/).filter(Boolean).slice(0, 3) })} />
+        </Row>
+        <Row label={t("settings.stockTickers")} hint={t("settings.stockTickersHint")}>
+          <CommitInput width={220} value={(p.stockTickers ?? []).join(", ")} placeholder="AAPL, MC.PA, ^GSPC" onCommit={(v) => setP({ stockTickers: v.split(/[,\s]+/).filter(Boolean).slice(0, 6) })} />
+        </Row>
+        <Row label={t("settings.shopifyDomain")} hint={t("settings.shopifyDomainHint")}>
+          <CommitInput width={220} value={p.shopifyDomain ?? ""} placeholder="mystore.myshopify.com" onCommit={(v) => setP({ shopifyDomain: v.trim() })} />
+        </Row>
       </Section>
       <Section title={t("settings.server")} description={t("settings.serverDesc")}>
         <Row label={t("settings.serverUrl")}><CommitInput width={280} value={p.serverUrl ?? ""} placeholder="https://example.com/status" onCommit={(v) => setP({ serverUrl: v.trim() })} /></Row>

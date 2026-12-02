@@ -627,6 +627,14 @@ export function BrandGlyph(props: { id: string; size?: number }) {
           </svg>
         </Tile>
       );
+    case "shopify":
+      return <Letter bg="#5E8E3E" letter="S" size={s} />;
+    case "lemonsqueezy":
+      return <Letter bg="#FFC233" letter="L" size={s} color="#1A1A1A" />;
+    case "paddle":
+      return <Letter bg="#1D1D1B" letter="P" size={s} color="#FDDD35" />;
+    case "gumroad":
+      return <Letter bg="#FF90E8" letter="G" size={s} color="#1A1A1A" />;
     default:
       return <Letter bg="var(--lb-card-hover)" letter={props.id.slice(0, 1).toUpperCase()} size={s} />;
   }
