@@ -6,4 +6,4 @@ What this fork is building next, in release order. Each release ships when CI is
 
 Bluetooth device batteries and a Do Not Disturb tile wait here too.
 
-Unread badges on app icons, jump lists, spacing and distance from the edge, a dock on every display, quiet hours and alert sounds, typed commands in search ("volume 30", "dock to the top").
+A jump list's own tasks (beyond recent files), the notification-area apps' own menus, unread counts from apps that do not show them in their title, spacing and distance from the edge, a dock on every display, quiet hours and alert sounds, typed commands in search ("volume 30", "dock to the top").
