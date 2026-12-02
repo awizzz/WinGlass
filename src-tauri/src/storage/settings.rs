@@ -233,6 +233,14 @@ pub struct Settings {
     pub music_ambiance: bool,
     /// Dock corner radius in px (cards follow concentrically).
     pub dock_radius: f64,
+    /// Fork: open-app indicator under dock icons, "classic" | "dot" | "large" | "line".
+    pub app_indicator: String,
+    /// Fork: dock app icons, "small" | "medium" | "large".
+    pub app_icon_size: String,
+    /// Fork: no dragging widgets around or the dock to another edge.
+    pub lock_dock: bool,
+    /// Fork: the Windows button at the start of the dock.
+    pub show_start_button: bool,
     /// Liquid-glass refraction strength multiplier (0.5 .. 2, 1 = calibrated default).
     pub glass_refraction: f64,
     /// Settings document revision, see `Settings::parse`.
@@ -277,6 +285,10 @@ impl Default for Settings {
             clear_mode: false,
             music_ambiance: false,
             dock_radius: 22.0,
+            app_indicator: "classic".into(),
+            app_icon_size: "medium".into(),
+            lock_dock: false,
+            show_start_button: true,
             glass_refraction: 1.0,
             schema: SCHEMA,
             pomodoro_focus_minutes: 25,

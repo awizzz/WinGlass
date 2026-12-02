@@ -3,6 +3,7 @@
 import {
   Activity,
   Server,
+  Layers,
   Battery as BatteryIcon,
   Bell,
   Camera,
@@ -143,6 +144,7 @@ import {
   WeatherHourlyWidget,
   WeatherStatusWidget,
 } from "./SystemTiles";
+import { ProfilesWidget } from "./ProfilesWidget";
 import { AiLimitsWidget, DubWidget, GithubOverviewWidget, LinearWidget, OpenCodeWidget, PlausibleWidget, ResendWidget, SupabaseWidget } from "./DevToolsWidgets";
 import { MediaController } from "./MediaController";
 import { PinnedRunningApps } from "./PinnedRunningApps";
@@ -237,6 +239,7 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: "day-progress", name: "Day Progress", description: "How much of today is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "day", "jour"], component: DayProgressWidget },
   { id: "month-progress", name: "Month Progress", description: "How much of the month is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "month", "mois"], component: MonthProgressWidget },
   { id: "year-progress", name: "Year Progress", description: "The year as a grid of dots, filling up", category: "Clocks", sizes: S123, defaultSize: "3x1", icon: Grip, keywords: ["progress", "progression", "year", "année", "dots"], component: YearProgressWidget },
+  { id: "profiles", name: "Dock Profiles", description: "Several sets of widgets, one click to switch", category: "Apps", sizes: S12, defaultSize: "1x1", icon: Layers, keywords: ["profiles", "profils", "layouts", "workspace", "espace"], component: ProfilesWidget },
   // System tiles (awizz fork)
   { id: "theme-toggle", name: "Theme Toggle", description: "Switch Windows between light and dark mode", category: "System", sizes: S12, defaultSize: "1x1", icon: SunMoon, keywords: ["dark mode", "mode sombre", "light", "clair", "thème"], component: ThemeToggleWidget },
   { id: "notifications", name: "Notifications", description: "Opens the notification centre", category: "System", sizes: S12, defaultSize: "1x1", icon: Bell, keywords: ["notification center", "centre de notifications", "action center"], component: NotificationsWidget },

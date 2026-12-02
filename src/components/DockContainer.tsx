@@ -214,6 +214,13 @@ export function DockContainer() {
     void ipc.saveLayout(next);
   }, []);
 
+  // Fork: dock profiles (widgets/ProfilesWidget.tsx) swap the whole layout from inside this window.
+  useEffect(() => {
+    const swap = (e: Event) => persist(sanitizeLayout((e as CustomEvent<LayoutItem[]>).detail));
+    window.addEventListener("winglass:layout", swap);
+    return () => window.removeEventListener("winglass:layout", swap);
+  }, [persist]);
+
   // ------------------------------------------------------------ liquid glass capture rect
 
   useEffect(() => {
@@ -282,8 +289,8 @@ export function DockContainer() {
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const p = pending.current;
-    // A side dock is placed from Settings / the menu: no reorder or edge-snap drags there.
-    if (!p || !layout || vertical) return;
+    // A side dock is placed from Settings / the menu: no reorder or edge-snap drags there. A locked dock (fork setting) stays put.
+    if (!p || !layout || vertical || getHub().settings?.lockDock) return;
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
 
@@ -578,7 +585,7 @@ export function DockContainer() {
           className={`pointer-events-none absolute ${vertical ? "inset-y-0" : "inset-x-0"}`}
           style={vertical ? { left: -MAG_HEADROOM, right: -MAG_HEADROOM } : { top: -MAG_HEADROOM, bottom: -MAG_HEADROOM }}
         />
-        <WindowsButton />
+        {settings?.showStartButton !== false && <WindowsButton />}
         <div ref={magLabelRef} className="lb-mag-label" style={position === "bottom" ? { bottom: `calc(100% + ${MAG_HEADROOM}px)` } : { top: `calc(100% + ${MAG_HEADROOM}px)` }} />
         {/* Vertical headroom inside the horizontal scroller so magnified icons are not clipped. */}
         <div

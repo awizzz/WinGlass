@@ -128,6 +128,14 @@ export interface Settings {
   musicAmbiance: boolean;
   /** Dock corner radius in px; cards stay concentric (radius − padding). */
   dockRadius: number;
+  /** Fork: open-app indicator under dock icons. */
+  appIndicator?: "classic" | "dot" | "large" | "line";
+  /** Fork: dock app icon size. */
+  appIconSize?: "small" | "medium" | "large";
+  /** Fork: no dragging widgets or the dock. */
+  lockDock?: boolean;
+  /** Fork: the Windows button at the start of the dock. */
+  showStartButton?: boolean;
   /** Liquid-glass refraction multiplier, 0.5 .. 2 (1 = calibrated). */
   glassRefraction: number;
   pomodoroFocusMinutes: number;

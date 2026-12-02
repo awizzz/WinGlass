@@ -81,6 +81,9 @@ const TABS = NAV.flatMap((g) => g.items);
 const SETTING_INDEX: Array<{ tab: Tab; label: TranslationKey; hint?: TranslationKey }> = [
   { tab: "general", label: "settings.position" },
   { tab: "general", label: "settings.visibility", hint: "settings.autoHideDockHint" },
+  { tab: "general", label: "settings.appIndicator", hint: "settings.appIndicatorHint" },
+  { tab: "general", label: "settings.appIconSize" },
+  { tab: "general", label: "settings.lockDock", hint: "settings.lockDockHint" },
   { tab: "general", label: "settings.hideFullscreen", hint: "settings.hideFullscreenHint" },
   { tab: "general", label: "settings.macosWindowAnimation", hint: "settings.macosWindowAnimationHint" },
   { tab: "general", label: "settings.launchAtLogin" },
@@ -356,6 +359,35 @@ function GeneralTab({ s }: { s: Settings }) {
             ]}
             onChange={(v) => update((x) => ({ ...x, autoHideDock: v === "auto" }))}
           />
+        </Row>
+        <Row label={t("settings.appIndicator")} hint={t("settings.appIndicatorHint")}>
+          <Segmented
+            value={s.appIndicator ?? "classic"}
+            options={[
+              { value: "classic", label: t("settings.indicator.classic") },
+              { value: "dot", label: t("settings.indicator.dot") },
+              { value: "large", label: t("settings.indicator.large") },
+              { value: "line", label: t("settings.indicator.line") },
+            ]}
+            onChange={(appIndicator) => update((x) => ({ ...x, appIndicator }))}
+          />
+        </Row>
+        <Row label={t("settings.appIconSize")}>
+          <Segmented
+            value={s.appIconSize ?? "medium"}
+            options={[
+              { value: "small", label: t("settings.iconSmall") },
+              { value: "medium", label: t("settings.iconMedium") },
+              { value: "large", label: t("settings.iconLarge") },
+            ]}
+            onChange={(appIconSize) => update((x) => ({ ...x, appIconSize }))}
+          />
+        </Row>
+        <Row label={t("settings.startButton")} hint={t("settings.startButtonHint")}>
+          <Toggle label={t("settings.startButton")} checked={s.showStartButton ?? true} onChange={(v) => update((x) => ({ ...x, showStartButton: v }))} />
+        </Row>
+        <Row label={t("settings.lockDock")} hint={t("settings.lockDockHint")}>
+          <Toggle label={t("settings.lockDock")} checked={s.lockDock ?? false} onChange={(v) => update((x) => ({ ...x, lockDock: v }))} />
         </Row>
         <Row label={t("settings.hideFullscreen")} hint={t("settings.hideFullscreenHint")}>
           <Toggle label={t("settings.hideFullscreen")} checked={s.hideOnFullscreen} onChange={(v) => update((x) => ({ ...x, hideOnFullscreen: v }))} />
@@ -1206,6 +1238,10 @@ const APPEARANCE_DEFAULTS: Partial<Settings> = {
   clearMode: false,
   musicAmbiance: false,
   dockRadius: 22,
+  appIndicator: "classic",
+  appIconSize: "medium",
+  lockDock: false,
+  showStartButton: true,
   glassRefraction: 1,
 };
 
