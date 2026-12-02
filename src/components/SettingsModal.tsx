@@ -689,6 +689,11 @@ const OTHER_ACCOUNTS: AccountSpec[] = [
   { id: "lemonsqueezy", name: "Lemon Squeezy", fields: [{ name: "lemonsqueezy_api_key", label: "account.apiKey" }] },
   { id: "paddle", name: "Paddle", fields: [{ name: "paddle_api_key", label: "account.paddle.key", hint: "pdl_live_apikey_…" }] },
   { id: "gumroad", name: "Gumroad", fields: [{ name: "gumroad_access_token", label: "account.gumroad.token" }] },
+  { id: "plausible", name: "Plausible", fields: [{ name: "plausible_api_key", label: "account.plausible.key" }], note: "account.plausible.note" },
+  { id: "dub", name: "Dub", fields: [{ name: "dub_api_key", label: "account.apiKey", hint: "dub_…" }] },
+  { id: "resend", name: "Resend", fields: [{ name: "resend_api_key", label: "account.resend.key", hint: "re_…" }] },
+  { id: "linear", name: "Linear", fields: [{ name: "linear_api_key", label: "account.linear.key", hint: "lin_api_…" }] },
+  { id: "supabase", name: "Supabase", fields: [{ name: "supabase_access_token", label: "account.supabase.token", hint: "sbp_…" }], note: "account.supabase.note" },
   { id: "datafast", name: "DataFast", fields: [{ name: "datafast_api_key", label: "account.datafast.key", hint: "df_…" }] },
   { id: "gmail", name: "Gmail", fields: [{ name: "gmail_oauth_token", label: "account.gmail.oauth" }, { name: "gmail_app_password", label: "account.gmail.appPassword" }] },
   { id: "x", name: "X", fields: [{ name: "x_bearer_token", label: "account.x.token" }] },
@@ -990,6 +995,15 @@ function IntegrationsTab({ s }: { s: Settings }) {
         </Row>
         <Row label={t("settings.stockTickers")} hint={t("settings.stockTickersHint")}>
           <CommitInput width={220} value={(p.stockTickers ?? []).join(", ")} placeholder="AAPL, MC.PA, ^GSPC" onCommit={(v) => setP({ stockTickers: v.split(/[,\s]+/).filter(Boolean).slice(0, 6) })} />
+        </Row>
+        <Row label={t("settings.plausibleSite")} hint={t("settings.plausibleSiteHint")}>
+          <CommitInput width={220} value={p.plausibleSite ?? ""} placeholder="example.com" onCommit={(v) => setP({ plausibleSite: v.trim() })} />
+        </Row>
+        <Row label={t("settings.plausibleUrl")} hint={t("settings.plausibleUrlHint")}>
+          <CommitInput width={220} value={p.plausibleUrl ?? ""} placeholder="https://plausible.io" onCommit={(v) => setP({ plausibleUrl: v.trim() })} />
+        </Row>
+        <Row label={t("settings.supabaseProject")} hint={t("settings.supabaseProjectHint")}>
+          <CommitInput width={220} value={p.supabaseProjectRef ?? ""} placeholder="abcdefghijklmnop" onCommit={(v) => setP({ supabaseProjectRef: v.trim() })} />
         </Row>
         <Row label={t("settings.shopifyDomain")} hint={t("settings.shopifyDomainHint")}>
           <CommitInput width={220} value={p.shopifyDomain ?? ""} placeholder="mystore.myshopify.com" onCommit={(v) => setP({ shopifyDomain: v.trim() })} />

@@ -3,6 +3,14 @@
 import {
   Activity,
   Server,
+  BarChart3,
+  Database,
+  GitPullRequest,
+  Link2,
+  MailCheck,
+  SquareKanban,
+  SquareTerminal,
+  Gauge as GaugeIcon,
   Bitcoin,
   CandlestickChart,
   ChartLine,
@@ -97,6 +105,7 @@ import {
   StockWatchlistWidget,
   TotalRevenueWidget,
 } from "./MarketWidgets";
+import { AiLimitsWidget, DubWidget, GithubOverviewWidget, LinearWidget, OpenCodeWidget, PlausibleWidget, ResendWidget, SupabaseWidget } from "./DevToolsWidgets";
 import { MediaController } from "./MediaController";
 import { PinnedRunningApps } from "./PinnedRunningApps";
 import { DataFastWidget, DodoWidget, PolarWidget, StripeWidget } from "./RevenueWidgets";
@@ -190,6 +199,15 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: "day-progress", name: "Day Progress", description: "How much of today is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "day", "jour"], component: DayProgressWidget },
   { id: "month-progress", name: "Month Progress", description: "How much of the month is behind you", category: "Clocks", sizes: S12, defaultSize: "2x1", icon: CircleGauge, keywords: ["progress", "progression", "month", "mois"], component: MonthProgressWidget },
   { id: "year-progress", name: "Year Progress", description: "The year as a grid of dots, filling up", category: "Clocks", sizes: S123, defaultSize: "3x1", icon: Grip, keywords: ["progress", "progression", "year", "année", "dots"], component: YearProgressWidget },
+  // Developers and analytics (awizz fork)
+  { id: "ai-limits", name: "AI Limits", description: "Two AI plans on one tile, with when each limit resets", category: "AI", sizes: S12, defaultSize: "2x1", icon: GaugeIcon, keywords: ["claude", "chatgpt", "gemini", "limits", "limites", "quota"], component: AiLimitsWidget },
+  { id: "opencode", name: "OpenCode", description: "Tokens this session and this week, from OpenCode's history on this PC", category: "AI", sizes: S123, defaultSize: "2x1", icon: SquareTerminal, keywords: ["opencode", "tokens", "cli", "agent"], providerId: "opencode", component: OpenCodeWidget },
+  { id: "plausible", name: "Plausible", description: "Visitors this week against the last, with 14 days of traffic", category: "Developer", sizes: S123, defaultSize: "2x1", icon: BarChart3, keywords: ["analytics", "visiteurs", "traffic", "site"], providerId: "plausible", component: PlausibleWidget },
+  { id: "dub", name: "Dub", description: "Clicks on your Dub links this week", category: "Developer", sizes: S123, defaultSize: "2x1", icon: Link2, keywords: ["links", "liens", "clicks", "short links"], providerId: "dub", component: DubWidget },
+  { id: "resend", name: "Resend", description: "Emails sent this week and how many were delivered", category: "Developer", sizes: S12, defaultSize: "2x1", icon: MailCheck, keywords: ["email", "deliverability", "transactional"], providerId: "resend", component: ResendWidget },
+  { id: "linear", name: "Linear", description: "Issues assigned to you and what's in progress", category: "Developer", sizes: S123, defaultSize: "2x1", icon: SquareKanban, keywords: ["issues", "tickets", "tasks", "sprint"], providerId: "linear", component: LinearWidget },
+  { id: "supabase", name: "Supabase", description: "API requests on your project, and its health", category: "Developer", sizes: S12, defaultSize: "2x1", icon: Database, keywords: ["database", "postgres", "backend", "health"], providerId: "supabase", component: SupabaseWidget },
+  { id: "github-overview", name: "GitHub Overview", description: "Notifications, open pull requests and stars", category: "Developer", sizes: S123, defaultSize: "2x1", icon: GitPullRequest, keywords: ["github", "pull requests", "stars", "notifications", "reviews"], providerId: "github_overview", component: GithubOverviewWidget },
   // Markets and stores (awizz fork)
   { id: "crypto", name: "Crypto", description: "A coin's price, its 24-hour change and the day's line, from Binance", category: "Markets", sizes: S123, defaultSize: "2x1", icon: Bitcoin, keywords: ["bitcoin", "btc", "eth", "binance", "crypto", "coin"], providerId: "crypto", component: CryptoWidget },
   { id: "stock-chart", name: "Stock Chart", description: "One ticker with today's line", category: "Markets", sizes: S123, defaultSize: "2x1", icon: CandlestickChart, keywords: ["stocks", "bourse", "actions", "ticker", "nasdaq", "yahoo"], providerId: "stocks", component: StockChartWidget },

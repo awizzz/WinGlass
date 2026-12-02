@@ -635,6 +635,16 @@ export function BrandGlyph(props: { id: string; size?: number }) {
       return <Letter bg="#1D1D1B" letter="P" size={s} color="#FDDD35" />;
     case "gumroad":
       return <Letter bg="#FF90E8" letter="G" size={s} color="#1A1A1A" />;
+    case "plausible":
+      return <Letter bg="#5850EC" letter="P" size={s} />;
+    case "dub":
+    case "resend":
+    case "opencode":
+      return <Letter bg="#111" letter={props.id.slice(0, 1).toUpperCase()} size={s} />;
+    case "linear":
+      return <Letter bg="#5E6AD2" letter="L" size={s} />;
+    case "supabase":
+      return <Letter bg="#3ECF8E" letter="S" size={s} color="#0B2A1C" />;
     default:
       return <Letter bg="var(--lb-card-hover)" letter={props.id.slice(0, 1).toUpperCase()} size={s} />;
   }

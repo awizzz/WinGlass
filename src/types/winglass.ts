@@ -81,6 +81,9 @@ export interface ProviderSettings {
   cryptoPairs: string[];
   stockTickers: string[];
   shopifyDomain: string;
+  plausibleSite: string;
+  plausibleUrl: string;
+  supabaseProjectRef: string;
   weatherLatitude: number;
   weatherLongitude: number;
   weatherCity: string;
@@ -266,7 +269,14 @@ export type ProviderId =
   | "shopify"
   | "lemonsqueezy"
   | "paddle"
-  | "gumroad";
+  | "gumroad"
+  | "plausible"
+  | "dub"
+  | "resend"
+  | "linear"
+  | "supabase"
+  | "github_overview"
+  | "opencode";
 
 export type ProviderStatus = "unconfigured" | "ok" | "error" | "simulated";
 
@@ -357,6 +367,60 @@ export interface ServerService {
   expected: boolean;
   status: string;
   restarts: number | null;
+}
+
+/** Plausible visitors or Dub clicks: 14 days, oldest first; this week against the one before. */
+export interface FortnightData {
+  label: string;
+  daily: number[];
+  week: number;
+  previousWeek: number;
+  change: number;
+}
+
+export interface ResendData {
+  sent: number;
+  delivered: number;
+  bounced: number;
+}
+
+export interface LinearIssue {
+  id: string;
+  title: string;
+  url: string;
+  state: string;
+  started: boolean;
+  priority: number;
+}
+
+export interface LinearData {
+  assigned: number;
+  inProgress: number;
+  issues: LinearIssue[];
+}
+
+export interface SupabaseData {
+  project: string;
+  healthy: boolean;
+  services: { name: string; healthy: boolean; status: string }[];
+  /** API requests over the last 7 days, when the usage endpoint answered. */
+  requests: number | null;
+}
+
+export interface GithubOverviewData {
+  login: string;
+  openPrs: number;
+  reviewRequests: number;
+  stars: number;
+  notifications: number | null;
+}
+
+export interface OpenCodeData {
+  sessionTokens: number;
+  weekTokens: number;
+  weekCost: number;
+  sessions: number;
+  topModel: string | null;
 }
 
 export interface CryptoPair {
