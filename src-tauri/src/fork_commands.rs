@@ -45,6 +45,16 @@ pub async fn system_action(name: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub async fn app_end_task(app_id: String) -> Result<usize, String> {
+    blocking(move || crate::win32::app_actions::end_task(&app_id)).await
+}
+
+#[tauri::command]
+pub async fn app_open_location(app_id: String) -> Result<(), String> {
+    blocking(move || crate::win32::app_actions::open_file_location(&app_id)).await
+}
+
+#[tauri::command]
 pub fn keep_awake(on: Option<bool>) -> bool {
     match on {
         Some(on) => system_tiles::set_keep_awake(on),

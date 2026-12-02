@@ -5,14 +5,16 @@
 // Right-click: Open / close windows · Pin to / Unpin from WinGlass. Order is stable: pins first (their saved
 // order), then unpinned apps in launch order (backend `LAUNCH_ORDER`); focus only moves the indicator.
 
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { AppWindow as AppWindowIcon, Pin, PinOff, X } from "lucide-react";
+import { AppWindow as AppWindowIcon, FolderOpen, OctagonX, Pin, PinOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ContextMenu, type MenuItem } from "../components/ContextMenu";
 import { Popover } from "../components/ui";
 import { WindowPreviewCard } from "../components/WindowPreviewCard";
 import { getHub, useHub } from "../engine/DataHub";
+import { SIZES } from "../engine/ThemeEngine";
 import { useI18n } from "../i18n";
 import { errorMessage, ipc, subscribe } from "../lib/ipc";
 import { usePreview, useSettings } from "../lib/hooks";
@@ -85,6 +87,27 @@ function toScreen(r: DOMRect, origin: { x: number; y: number }): ScreenRect {
   return [origin.x + r.left * d, origin.y + r.top * d, origin.x + r.right * d, origin.y + r.bottom * d].map(Math.round) as ScreenRect;
 }
 
+/** Fork: the open-app mark under an icon. "classic" keeps the original (a dot, a line when focused). */
+function indicatorSize(style: string, active: boolean, running: boolean): { width: number; height: number } {
+  if (!running) return { width: 0, height: 3 };
+  switch (style) {
+    case "dot":
+      return { width: 4, height: 4 };
+    case "large":
+      return { width: 6, height: 6 };
+    case "line":
+      return { width: active ? 18 : 12, height: 3 };
+    default:
+      return { width: active ? 14 : 4, height: 3 };
+  }
+}
+
+/** Fork: app icons a size smaller or larger than the dock's own (the button and magnification follow). */
+function iconScale(size: string | undefined): Record<string, string> {
+  const factor = size === "small" ? 0.84 : size === "large" ? 1.16 : 1;
+  return factor === 1 ? {} : { ["--lb-icon" as string]: `${Math.round((SIZES[getHub().settings?.size ?? "medium"]?.icon ?? 30) * factor)}px` };
+}
+
 /** First hover waits this long; moving to an adjacent running app while a card is open is instant. */
 const PREVIEW_DELAY_MS = 200;
 /** Grace period to reach the card from the icon (or slide to a neighbour) before it closes. */
@@ -108,6 +131,8 @@ function AppButton(props: {
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLButtonElement | null>(null);
   const running = app.windows.length > 0;
+  const settings = useSettings();
+  const indicator = settings?.appIndicator ?? "classic";
   const allMinimized = running && app.windows.every((w) => w.isMinimized);
 
   // macOS dock motion: the icon bounces while its app opens (click or file drop), nothing else.
@@ -166,8 +191,15 @@ function AppButton(props: {
           label: app.windows.length === 1 ? t("apps.closeWindow") : t("apps.closeWindows"),
           icon: X,
           onSelect: () => app.windows.forEach((w) => ipc.closeAppWindow(w.hwnd).catch((e) => onError(errorMessage(e)))),
+        },
+        {
+          id: "end-task",
+          label: t("apps.endTask"),
+          icon: OctagonX,
+          onSelect: () => void invoke("app_end_task", { appId: app.id }).then(onChanged, (e) => onError(errorMessage(e))),
         }]
       : []),
+    { id: "location", label: t("apps.openLocation"), icon: FolderOpen, disabled: !(app.exePath ?? app.pinnedPath), onSelect: () => void invoke("app_open_location", { appId: app.id }).catch((e) => onError(errorMessage(e))) },
     pinned
       ? { id: "unpin", label: t("apps.unpin"), icon: PinOff, separatorBefore: true, onSelect: () => ipc.unpinApp(app.pinnedPath!).then(onChanged, (e) => onError(errorMessage(e))) }
       : {
@@ -188,7 +220,7 @@ function AppButton(props: {
         data-mag-label={app.name}
         data-app-id={app.id}
         className="lb-icon-btn lb-focus relative flex h-full shrink-0 flex-col items-center justify-center rounded-[12px]"
-        style={{ width: "calc(var(--lb-icon) + 12px)" }}
+        style={{ width: "calc(var(--lb-icon) + 12px)", ...iconScale(settings?.appIconSize) }}
         title={app.windows.length === 1 ? app.windows[0].title : app.name}
         onClick={click}
         onPointerEnter={(e) => onHoverStart(app, e.currentTarget)}
@@ -224,12 +256,12 @@ function AppButton(props: {
           )}
         </span>
         <span
-          className="absolute bottom-[2px] left-1/2 h-[3px] -translate-x-1/2 rounded-full"
+          className="absolute bottom-[2px] left-1/2 -translate-x-1/2 rounded-full"
           style={{
-            width: app.isActive ? 14 : running ? 4 : 0,
+            ...indicatorSize(indicator, app.isActive, running),
             background: app.isActive ? "var(--lb-accent)" : "var(--lb-muted)",
             opacity: running ? 1 : 0,
-            transition: "width 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 160ms ease",
+            transition: "width 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2), height 220ms ease, opacity 160ms ease",
           }}
         />
       </button>

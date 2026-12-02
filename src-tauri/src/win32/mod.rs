@@ -1,3 +1,4 @@
+pub mod app_actions;
 pub mod app_search;
 pub mod brightness;
 pub mod clipboard;

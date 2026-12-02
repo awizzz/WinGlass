@@ -270,6 +270,8 @@ pub fn run() {
             fork_commands::keep_awake,
             fork_commands::wallpaper_gallery,
             fork_commands::set_wallpaper,
+            fork_commands::app_end_task,
+            fork_commands::app_open_location,
         ])
         .on_window_event(|window, event| match event {
             WindowEvent::CloseRequested { api, .. } => {
