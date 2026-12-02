@@ -1,6 +1,6 @@
 //! Non-destructive Windows taskbar replacement.
 //!
-//! Safety invariants (see CLAUDE.md):
+//! Safety invariants:
 //! * The original AppBar state is captured once, before any modification, and mirrored to
 //!   `%APPDATA%\winglass\taskbar_state.json` so a hard-killed session can be repaired on next launch.
 //! * `restore()` is idempotent, lock-free on the hot path and safe to call from panic hooks,
