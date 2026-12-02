@@ -1,8 +1,8 @@
-# WinGlass
+# WinGlass (awizz fork)
 
-Floating widget dock that replaces the Windows 10/11 taskbar (x64).
+A floating widget dock that replaces the Windows 10/11 taskbar (x64).
 
-[Support the project on Ko-fi](https://ko-fi.com/ayoubyone)
+This is a fork of [Ayoub-Yone/WinGlass](https://github.com/Ayoub-Yone/WinGlass). It follows the original closely and pulls its changes in regularly, but ships its own builds and adds a few things of its own. If you want the original, get it from there, and if you like the dock, [support its author on Ko-fi](https://ko-fi.com/ayoubyone).
 
 ![The WinGlass bar at the bottom of the screen](docs/winglass-dock.png)
 
@@ -10,10 +10,20 @@ Pinned and open apps, built-in search, music, calendar, AI usage, system stats, 
 
 ![Widgets: search, music, calendar, AI usage, CPU, volume, clock](docs/winglass-widgets.png)
 
+## What this fork changes
+
+- **Updates come from this repository.** Builds are signed with this fork's own updater key, so the original's releases never overwrite them, and the other way round.
+- **"Show the player" works with any player.** The Now Playing flyout brings Spotify, your browser, AIMP, VLC or a Store app to the front. The original only knew Liner.
+- **Dependencies stay patched.** CI runs the backend tests, Clippy and `cargo audit` on every change.
+
+The full list is in [the releases](https://github.com/awizzz/WinGlass/releases).
+
 ## Install
 
-Download `WinGlass_<version>_x64-setup.exe` from the latest [release](https://github.com/Ayoub-Yone/WinGlass/releases/latest).
+Download `WinGlass_<version>_x64-setup.exe` from the latest [release](https://github.com/awizzz/WinGlass/releases/latest).
 The app is not signed: when SmartScreen warns you, click **More info**, then **Run anyway**.
+
+Already running the original WinGlass? Install this one over it. It uses the same app id and the same `%APPDATA%\winglass` folder, so your layout, pins and accounts stay as they are.
 
 Supported systems (x64):
 
@@ -32,7 +42,7 @@ Get-FileHash .\WinGlass_*_x64-setup.exe -Algorithm SHA256
 
 - **Ctrl + Alt + Shift + R** restores the Windows taskbar at any time (also: right-click the dock › "Restore and quit").
 - **Hide the dock automatically** (Settings › Dock): the bar hides when the cursor moves away and comes back at the bottom edge of any screen.
-- Automatic updates: the app checks GitHub Releases for new versions (no other data is sent).
+- Automatic updates: the app checks this repository's GitHub Releases for new versions (no other data is sent).
 - No telemetry. Your data stays in `%APPDATA%\winglass`.
 - The app's interface is in English, French and 10 other languages (Settings › General).
 
@@ -70,6 +80,10 @@ WinGlass never reads or writes another process's memory, injects no code and cre
 
 ## Code signing policy
 
-Installers are normally built by GitHub Actions from this public repository (`.github/workflows/release.yml`). When an installer is rebuilt outside that workflow, the release notes give the source commit and the SHA-256 hash of each file.
-Automatic updates are signed with a dedicated key. Only the maintainer, Ayoub-Yone, approves published versions.
+Installers are built by GitHub Actions from this public repository (`.github/workflows/release.yml`); each release lists the source commit and the SHA-256 of every file, also in `SHA256SUMS.txt`.
+Automatic updates are signed with this fork's own key, held by its maintainer, awizz.
 WinGlass collects no personal data.
+
+## License
+
+MIT, like the original. Copyright (c) 2026 Ayoub-Yone for WinGlass, and awizz for the changes made in this fork.

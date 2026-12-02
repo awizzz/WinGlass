@@ -9,8 +9,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Tag matches the app version
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} != app version v$version" }
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
@@ -25,5 +30,20 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: WinGlass ${{ github.ref_name }}
+          releaseBody: "Download `WinGlass_<version>_x64-setup.exe` below."
           releaseDraft: false
           includeUpdaterJson: true
+      - name: SHA-256 of the installers
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem src-tauri/target/release/bundle -Recurse -Include *.exe, *.msi
+          $lines = $files | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          $lines | Set-Content SHA256SUMS.txt -Encoding ascii
+          gh release upload "${{ github.ref_name }}" SHA256SUMS.txt --clobber
+          # Notes written ahead in .github/release-notes/<tag>.md, else the default body.
+          $notes = ".github/release-notes/${{ github.ref_name }}.md"
+          $body = if (Test-Path $notes) { (Get-Content $notes -Raw).TrimEnd() } else { gh release view "${{ github.ref_name }}" --json body --jq .body }
+          $body = $body + "`n`nBuilt by GitHub Actions from ${{ github.sha }}." + "`n`n### SHA-256`n`n``````text`n" + ($lines -join "`n") + "`n``````"
+          gh release edit "${{ github.ref_name }}" --notes $body

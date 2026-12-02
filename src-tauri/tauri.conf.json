@@ -37,8 +37,8 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE2RjUyMjkzQTVGQ0JCQjEKUldTeHUveWxreUwxcG9sVElUNmU3dUwvL2x0UjU2bS94Z2xKNlQxOXpYL051Y1pjZUw1blZpNXcK",
-      "endpoints": ["https://github.com/Ayoub-Yone/WinGlass/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUyRkIzQjVFRjdFODc2MDIKUldRQ2R1ajNYanY3NHFBZ1N5aFd1Q0lERmJPcG14SXY4RkIwWHdSSFVBRGoxVXNrUEJQY0J3aGwK",
+      "endpoints": ["https://github.com/awizzz/WinGlass/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
   },
@@ -46,8 +46,8 @@
     "active": true,
     "targets": ["nsis", "msi"],
     "createUpdaterArtifacts": true,
-    "copyright": "Copyright (c) 2026 Ayoub-Yone. MIT License.",
-    "homepage": "https://github.com/Ayoub-Yone/WinGlass",
+    "copyright": "Copyright (c) 2026 Ayoub-Yone, awizz. MIT License.",
+    "homepage": "https://github.com/awizzz/WinGlass",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

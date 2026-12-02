@@ -2,9 +2,9 @@
 name = "winglass"
 version = "1.0.3"
 description = "Floating smart widget dock for Windows"
-authors = ["Ayoub-Yone"]
+authors = ["Ayoub-Yone", "awizz"]
 license = "MIT"
-repository = "https://github.com/Ayoub-Yone/WinGlass"
+repository = "https://github.com/awizzz/WinGlass"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
