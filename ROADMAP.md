@@ -2,10 +2,6 @@
 
 What this fork is building next, in release order. Each release ships when CI is green; items move to the release notes once they are in.
 
-## 1.4: Markets and money
-
-Crypto (Binance pairs, 24 h change and the day's line), stock chart and a three-ticker watchlist, currency converter. Revenue from Shopify, Lemon Squeezy, Paddle and Gumroad, a total of every connected store against a monthly goal, and 14-day chart variants of each revenue tile.
-
 ## 1.5: Developers and analytics
 
 Plausible, Dub, Resend, Linear and Supabase tiles; GitHub overview (notifications, open pull requests, stars); OpenCode usage from its local history; two AI plans on one tile.
