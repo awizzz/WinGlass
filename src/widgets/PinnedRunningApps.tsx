@@ -9,7 +9,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { AppWindow as AppWindowIcon, FolderOpen, OctagonX, Pin, PinOff, X } from "lucide-react";
+import { AppWindow as AppWindowIcon, FileText, FolderOpen, OctagonX, Pin, PinOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ContextMenu, type MenuItem } from "../components/ContextMenu";
 import { Popover } from "../components/ui";
@@ -124,8 +124,10 @@ function AppButton(props: {
   dropTarget: boolean;
   /** Bumped each time files are dropped on this icon. */
   dropCount: number;
+  /** One of its windows is flashing for attention (win32/shell_hook.rs). */
+  attention: boolean;
 }) {
-  const { app, onError, onHoverStart, onHoverEnd, onDismissPreview, onChanged, dropTarget, dropCount } = props;
+  const { app, onError, onHoverStart, onHoverEnd, onDismissPreview, onChanged, dropTarget, dropCount, attention } = props;
   const { t } = useI18n();
   const icon = useIcon(app.iconKey);
   const [menu, setMenu] = useState(false);
@@ -183,9 +185,33 @@ function AppButton(props: {
     setMenu((m) => !m);
   };
 
+  // Ctrl+click walks through the app's windows, as on the taskbar.
+  const cycle = useRef(0);
+  const nextWindow = () => {
+    cycle.current = (cycle.current + 1) % app.windows.length;
+    activate(app.windows[cycle.current].hwnd);
+  };
+
+  // The jump list's recent files, read when the menu opens.
+  const [recent, setRecent] = useState<Array<{ name: string; path: string }>>([]);
+  useEffect(() => {
+    if (!ctx) return setRecent([]);
+    let alive = true;
+    invoke<Array<{ name: string; path: string }>>("app_recent_files", { appId: app.id }).then((items) => alive && setRecent(items), () => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [ctx, app.id]);
+
   const pinned = app.pinnedPath !== null;
   const ctxItems: MenuItem[] = [
-    { id: "open", label: running ? t("apps.newWindow") : t("apps.open"), icon: AppWindowIcon, disabled: !(app.pinnedPath ?? app.exePath), onSelect: launch },
+    ...recent.slice(0, 6).map((r, i): MenuItem => ({
+      id: `recent-${i}`,
+      label: r.name,
+      icon: FileText,
+      onSelect: () => void invoke("app_open_recent_file", { appId: app.id, path: r.path }).catch((e) => onError(errorMessage(e))),
+    })),
+    { id: "open", label: running ? t("apps.newWindow") : t("apps.open"), icon: AppWindowIcon, disabled: !(app.pinnedPath ?? app.exePath), separatorBefore: recent.length > 0, onSelect: launch },
     ...(running
       ? [{
           id: "close",
@@ -220,10 +246,14 @@ function AppButton(props: {
         data-mag=""
         data-mag-label={app.name}
         data-app-id={app.id}
-        className="lb-icon-btn lb-focus relative flex h-full shrink-0 flex-col items-center justify-center rounded-[12px]"
+        className={`lb-icon-btn lb-focus relative flex h-full shrink-0 flex-col items-center justify-center rounded-[12px] ${attention && !app.isActive ? "wg-attention" : ""}`}
         style={{ width: "calc(var(--lb-icon) + 12px)", ...iconScale(settings?.appIconSize) }}
         title={app.windows.length === 1 ? app.windows[0].title : app.name}
-        onClick={click}
+        onClick={(e) => {
+          if (e.shiftKey) return launch();
+          if (e.ctrlKey && app.windows.length > 1) return nextWindow();
+          click();
+        }}
         onPointerEnter={(e) => onHoverStart(app, e.currentTarget)}
         onPointerLeave={onHoverEnd}
         onContextMenu={(e) => {
@@ -295,6 +325,7 @@ export function PinnedRunningApps({ preview: previewProp }: WidgetProps) {
   const vertical = useHub((s) => s.position === "left" || s.position === "right");
   const { t } = useI18n();
   const [apps, setApps] = useState<AppEntry[]>([]);
+  const [attention, setAttention] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [hover, setHover] = useState<{ id: string; rect: DOMRect } | null>(null);
   const hoverRef = useRef(hover);
@@ -387,6 +418,14 @@ export function PinnedRunningApps({ preview: previewProp }: WidgetProps) {
     return () => void off.then((f) => f());
   }, [preview]);
 
+  // Holding dragged files over an open app brings its window up, so they can be dropped inside it.
+  useEffect(() => {
+    const app = dropId ? appsRef.current.find((a) => a.id === dropId) : undefined;
+    if (!app || app.windows.length === 0) return;
+    const timer = window.setTimeout(() => void ipc.focusAppWindow(app.windows[0].hwnd).catch(() => undefined), 800);
+    return () => window.clearTimeout(timer);
+  }, [dropId]);
+
   useEffect(() => {
     let alive = true;
     let pending = false;
@@ -399,6 +438,7 @@ export function PinnedRunningApps({ preview: previewProp }: WidgetProps) {
         .then((list) => alive && setApps(preview ? list.slice(0, 5) : list))
         .catch((e) => alive && setError(errorMessage(e)))
         .finally(() => (pending = false));
+      if (!preview) invoke<number[]>("attention_windows").then((h) => alive && setAttention(h), () => undefined);
     };
     load();
     const timer = window.setInterval(load, 1500);
@@ -424,7 +464,7 @@ export function PinnedRunningApps({ preview: previewProp }: WidgetProps) {
     <div className={`flex shrink-0 items-center ${vertical ? "w-full flex-col" : "h-full"}`} title={error ?? undefined}>
       <div ref={groupRef} data-mag-group="apps" className={`flex items-center gap-[2px] ${vertical ? "w-full flex-col" : "h-full"}`}>
         {apps.map((app) => (
-          <AppButton key={app.id} app={app} onError={setError} onHoverStart={hoverStart} onHoverEnd={scheduleClose} onDismissPreview={dismissPreview} onChanged={reload} dropTarget={dropId === app.id} dropCount={drops[app.id] ?? 0} />
+          <AppButton key={app.id} app={app} onError={setError} onHoverStart={hoverStart} onHoverEnd={scheduleClose} onDismissPreview={dismissPreview} onChanged={reload} dropTarget={dropId === app.id} dropCount={drops[app.id] ?? 0} attention={app.windows.some((w) => attention.includes(w.hwnd))} />
         ))}
         {apps.length === 0 && <div className="whitespace-nowrap px-2 lb-muted">{t("apps.none")}</div>}
       </div>
