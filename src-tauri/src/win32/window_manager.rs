@@ -186,6 +186,8 @@ pub fn layout_windows(app: &AppHandle) -> Option<DockLayout> {
         let _ = toast.set_position(PhysicalPosition::new(g.x, g.y));
     }
 
+    super::appbar::sync(app);
+
     Some(DockLayout {
         position: edge.as_str(),
         dock_height: dock_h,
@@ -1162,6 +1164,7 @@ pub fn start_fullscreen_watch(app: AppHandle) {
                 if last_housekeeping.elapsed() >= HOUSEKEEPING_EVERY {
                     last_housekeeping = Instant::now();
                     taskbar::enforce_hidden();
+                    super::appbar::sync(&app);
                     graphics::dxgi_capture::verify_affinity();
                     // Display configuration changes (resolution / DPI / monitor unplugged).
                     if let Ok(Some(monitor)) = dock.current_monitor() {

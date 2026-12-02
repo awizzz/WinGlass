@@ -241,6 +241,7 @@ pub fn restore_for_exit() {
 
 /// Unconditional, idempotent restoration of the native taskbar.
 pub fn restore() {
+    super::appbar::release();
     show_all();
     if MODIFIED.swap(false, Ordering::SeqCst) {
         let original = ORIGINAL_STATE.load(Ordering::SeqCst);
