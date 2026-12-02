@@ -1,6 +1,6 @@
 // Shared visual primitives for widgets.
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Settings2 } from "lucide-react";
 import { useHitRegion } from "../lib/hitRegions";
@@ -46,16 +46,35 @@ export function WidgetCard(props: {
 }) {
   const { span, children, onClick, onWheel, className = "", title, cardRef, padded = true, alert } = props;
   const fit = span === "1x1" ? props.fit : undefined;
+  // A capsule that hugs its value only ever grows: "9 %" then "12 %" must not shift the whole dock.
+  const [minWidth, setMinWidth] = useState(0);
+  const own = useRef<HTMLDivElement | null>(null);
+  const setRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      own.current = el;
+      if (cardRef) (cardRef as { current: HTMLDivElement | null }).current = el;
+    },
+    [cardRef],
+  );
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (!fit || !el) return;
+    const grow = () => setMinWidth((w) => Math.max(w, Math.ceil(el.getBoundingClientRect().width)));
+    grow();
+    const watch = new ResizeObserver(grow);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [fit]);
   return (
     <div
-      ref={cardRef}
+      ref={setRef}
       title={title}
       onClick={onClick}
       onWheel={onWheel}
       data-alert={alert ?? undefined}
       data-fit={fit}
       className={`lb-card relative flex shrink-0 items-center overflow-hidden ${padded && !fit ? "px-2.5" : ""} ${className}`}
-      style={fit ? { height: spanCss(span).height } : spanCss(span)}
+      style={fit ? { height: spanCss(span).height, minWidth: minWidth || undefined } : spanCss(span)}
     >
       {children}
     </div>
