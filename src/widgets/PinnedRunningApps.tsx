@@ -19,6 +19,7 @@ import { SIZES } from "../engine/ThemeEngine";
 import { useI18n } from "../i18n";
 import { errorMessage, ipc, subscribe } from "../lib/ipc";
 import { usePreview, useSettings } from "../lib/hooks";
+import { unreadForApp } from "../lib/unread";
 import type { AppEntry, WidgetProps } from "../types/winglass";
 
 /** Successful icons only; misses are retried (the backend may be busy or the file still loading). */
@@ -137,6 +138,7 @@ function AppButton(props: {
   const settings = useSettings();
   const indicator = settings?.appIndicator ?? "classic";
   const allMinimized = running && app.windows.every((w) => w.isMinimized);
+  const unread = unreadForApp(app.windows.map((w) => w.title), app.name, app.exePath);
 
   // macOS dock motion: the icon bounces while its app opens (click or file drop), nothing else.
   const [bouncing, setBouncing] = useState(false);
@@ -269,7 +271,7 @@ function AppButton(props: {
       >
         <span
           data-mag-icon=""
-          className="flex items-center justify-center"
+          className="relative flex items-center justify-center"
           style={{ width: "var(--lb-icon)", height: "var(--lb-icon)", ["--lb-away" as string]: away }}
           // The bounce runs until the app has a window (checked once per hop, so it always lands), 10 s at most.
           onAnimationIteration={() => (running || Date.now() - bounceSince.current > 10_000) && setBouncing(false)}
@@ -284,6 +286,11 @@ function AppButton(props: {
             />
           ) : (
             <AppWindowIcon style={{ width: "var(--lb-icon)", height: "var(--lb-icon)" }} className={`lb-muted ${imgClass}`} />
+          )}
+          {unread !== null && (
+            <span className={unread === "dot" ? "wg-badge wg-badge-dot" : "wg-badge"} aria-label={typeof unread === "number" ? t("apps.unread", { n: unread }) : t("apps.unreadSome")}>
+              {typeof unread === "number" ? (unread > 99 ? "99+" : unread) : null}
+            </span>
           )}
         </span>
         <span

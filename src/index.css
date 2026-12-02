@@ -1707,3 +1707,31 @@ html[data-eco="true"] .lb-frame-preset {
     animation: none;
   }
 }
+
+/* ===== awizz fork: unread badge on dock icons (lib/unread.ts) ===== */
+.wg-badge {
+  position: absolute;
+  top: -3px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #e5483b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+.wg-badge-dot {
+  top: -1px;
+  right: -2px;
+  min-width: 0;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+}
