@@ -1017,9 +1017,10 @@ async fn fetch_weather(ctx: &Ctx) -> R<Outcome> {
         ("latitude", p.weather_latitude.to_string()),
         ("longitude", p.weather_longitude.to_string()),
         ("hourly", "temperature_2m,weather_code,precipitation_probability".to_string()),
-        ("current", "temperature_2m,weather_code,is_day".to_string()),
-        ("daily", "weather_code,temperature_2m_max,temperature_2m_min".to_string()),
+        ("current", "temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation".to_string()),
+        ("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max".to_string()),
         ("temperature_unit", unit.to_string()),
+        ("wind_speed_unit", if p.weather_fahrenheit { "mph" } else { "kmh" }.to_string()),
         ("timezone", "auto".to_string()),
         ("forecast_days", "7".to_string()),
     ]))
@@ -1062,6 +1063,10 @@ async fn fetch_weather(ctx: &Ctx) -> R<Outcome> {
         "isDay": path(&v, "current.is_day").and_then(num).map(|d| d > 0.0).unwrap_or(true),
         "high": path(&v, "daily.temperature_2m_max.0").and_then(num),
         "low": path(&v, "daily.temperature_2m_min.0").and_then(num),
+        "feelsLike": path(&v, "current.apparent_temperature").and_then(num),
+        "humidity": path(&v, "current.relative_humidity_2m").and_then(num),
+        "wind": path(&v, "current.wind_speed_10m").and_then(num),
+        "rainChance": path(&v, "daily.precipitation_probability_max.0").and_then(num),
         "hourly": hourly,
         "daily": daily,
     })))

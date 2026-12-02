@@ -16,6 +16,7 @@ pub mod power;
 pub mod recent;
 pub mod screen_time;
 pub mod sentinel;
+pub mod system_tiles;
 pub mod taskbar;
 pub mod tray_icons;
 pub mod usb;

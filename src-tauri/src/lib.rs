@@ -5,6 +5,7 @@ mod lru;
 mod providers;
 mod storage;
 mod updater;
+mod fork_commands;
 mod win32;
 
 use parking_lot::RwLock;
@@ -261,6 +262,14 @@ pub fn run() {
             commands::usb_eject,
             commands::media_frame_save,
             commands::media_frame_delete,
+            fork_commands::system_theme_light,
+            fork_commands::set_system_theme,
+            fork_commands::recycle_bin,
+            fork_commands::empty_recycle_bin,
+            fork_commands::system_action,
+            fork_commands::keep_awake,
+            fork_commands::wallpaper_gallery,
+            fork_commands::set_wallpaper,
         ])
         .on_window_event(|window, event| match event {
             WindowEvent::CloseRequested { api, .. } => {
