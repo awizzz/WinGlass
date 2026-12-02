@@ -76,6 +76,8 @@ export interface ProviderSettings {
   apiCounterUrl: string;
   apiCounterJsonPath: string;
   apiCounterLabel: string;
+  serverUrl: string;
+  serverLabel: string;
   weatherLatitude: number;
   weatherLongitude: number;
   weatherCity: string;
@@ -251,7 +253,8 @@ export type ProviderId =
   | "api_counter"
   | "weather"
   | "calendar"
-  | "prayer";
+  | "prayer"
+  | "server";
 
 export type ProviderStatus = "unconfigured" | "ok" | "error" | "simulated";
 
@@ -326,6 +329,35 @@ export interface ApiCounterData {
   value: number;
   deltaToday: number;
   label: string;
+}
+
+export interface ServerUsage {
+  used: number;
+  total: number;
+}
+
+export interface ServerService {
+  name: string;
+  /** "systemd" | "pm2" | "docker" */
+  kind: string;
+  up: boolean;
+  /** False for a container stopped on purpose (no restart policy): not an incident. */
+  expected: boolean;
+  status: string;
+  restarts: number | null;
+}
+
+/** « Server » widget, from server/winglass-agent.mjs. Byte counts for memory and disk. */
+export interface ServerData {
+  label: string;
+  host: string;
+  uptimeSec: number | null;
+  cores: number | null;
+  cpuPercent: number | null;
+  load: number[];
+  memory: ServerUsage;
+  disk: ServerUsage;
+  services: ServerService[];
 }
 
 export interface WeatherHour {

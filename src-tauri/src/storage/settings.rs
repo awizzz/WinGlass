@@ -90,6 +90,10 @@ pub struct ProviderConfig {
     pub api_counter_url: String,
     pub api_counter_json_path: String,
     pub api_counter_label: String,
+    /// « Server » widget: public URL of `server/winglass-agent.mjs` (its token is a secret).
+    pub server_url: String,
+    /// Name shown on the tile; the server's hostname when empty.
+    pub server_label: String,
     pub weather_latitude: f64,
     pub weather_longitude: f64,
     pub weather_city: String,
@@ -114,6 +118,8 @@ impl Default for ProviderConfig {
             api_counter_url: String::new(),
             api_counter_json_path: String::new(),
             api_counter_label: "API calls".into(),
+            server_url: String::new(),
+            server_label: String::new(),
             weather_latitude: 40.7128,
             weather_longitude: -74.0060,
             weather_city: "New York".into(),

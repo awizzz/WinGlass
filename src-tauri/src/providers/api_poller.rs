@@ -16,14 +16,14 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::{accounts, ical_parser, prayer_times};
+use super::{accounts, ical_parser, prayer_times, server};
 use crate::AppState;
 use crate::storage::secrets;
 use crate::storage::settings::Settings;
 
 pub const PROVIDERS: &[&str] = &[
     "claude", "chatgpt", "gemini", "grok", "deepseek", "glm", "stripe", "polar", "dodo", "datafast", "gmail", "x",
-    "youtube", "instagram", "tiktok", "github", "leetcode", "api_counter", "weather", "calendar", "prayer",
+    "youtube", "instagram", "tiktok", "github", "leetcode", "api_counter", "weather", "calendar", "prayer", "server",
 ];
 
 #[derive(Debug, Clone, Serialize)]
@@ -882,6 +882,18 @@ async fn fetch_leetcode(ctx: &Ctx) -> R<Outcome> {
     })))
 }
 
+async fn fetch_server(ctx: &Ctx) -> R<Outcome> {
+    let url = ctx.settings.providers.server_url.trim();
+    if url.is_empty() {
+        return Ok(Outcome::Unconfigured("Set your server's status URL in Settings › Integrations".into()));
+    }
+    server::check_url(url)?;
+    let Some(token) = ctx.secret("server_token") else {
+        return Ok(Outcome::Unconfigured("Add the server agent's token in Settings › Integrations".into()));
+    };
+    server::fetch(url, &token, &ctx.settings.providers.server_label).await.map(Outcome::Data)
+}
+
 async fn fetch_api_counter(ctx: &Ctx) -> R<Outcome> {
     let url = ctx.settings.providers.api_counter_url.trim().to_string();
     if url.is_empty() {
@@ -1144,6 +1156,7 @@ fn simulate(id: &str, settings: &Settings) -> Option<Value> {
             ]})
         }
         "prayer" => prayer_times::simulate(&settings.prayer),
+        "server" => server::simulate(&settings.providers.server_label),
         _ => return None,
     })
 }
@@ -1175,6 +1188,7 @@ async fn fetch_one(ctx: &Ctx, id: &str) -> R<Outcome> {
         "weather" => fetch_weather(ctx).await,
         "calendar" => fetch_calendar(ctx).await,
         "prayer" => fetch_prayer(ctx).await,
+        "server" => fetch_server(ctx).await,
         other => Err(format!("unknown provider '{other}'")),
     }
 }
@@ -1241,8 +1255,12 @@ pub fn start(app: AppHandle) {
             // Simulation refreshes every minute so drifting values exercise the automations.
             if simulation || minute % poll == 0 {
                 refresh_all(&app).await;
-            } else if minute % 30 == 0 {
-                refresh(&app, "weather").await;
+            } else {
+                // A server going down should not wait for the next five-minute round.
+                refresh(&app, "server").await;
+                if minute % 30 == 0 {
+                    refresh(&app, "weather").await;
+                }
             }
         }
     });

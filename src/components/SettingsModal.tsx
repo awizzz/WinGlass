@@ -109,6 +109,7 @@ const SETTING_INDEX: Array<{ tab: Tab; label: TranslationKey; hint?: Translation
   { tab: "integrations", label: "settings.tiktokHandle", hint: "settings.tiktokHandleHint" },
   { tab: "integrations", label: "settings.gmailAddress", hint: "settings.gmailAddressHint" },
   { tab: "integrations", label: "settings.endpointUrl" },
+  { tab: "integrations", label: "settings.serverUrl", hint: "settings.serverDesc" },
   { tab: "integrations", label: "settings.jsonPath" },
   { tab: "integrations", label: "settings.revenueGoal", hint: "settings.revenueGoalHint" },
   { tab: "integrations", label: "settings.deepseekBudget", hint: "settings.deepseekBudgetHint" },
@@ -974,6 +975,13 @@ function IntegrationsTab({ s }: { s: Settings }) {
         <Row label={t("settings.label")}><CommitInput value={p.apiCounterLabel} onCommit={(v) => setP({ apiCounterLabel: v })} /></Row>
         <div className="rounded-lg p-3" style={{ background: "var(--lb-card)" }}>
           <SecretInput field={{ name: "api_counter_token", label: "settings.bearerToken" }} isSet={names.includes("api_counter_token")} onSaved={setNames} />
+        </div>
+      </Section>
+      <Section title={t("settings.server")} description={t("settings.serverDesc")}>
+        <Row label={t("settings.serverUrl")}><CommitInput width={280} value={p.serverUrl ?? ""} placeholder="https://example.com/status" onCommit={(v) => setP({ serverUrl: v.trim() })} /></Row>
+        <Row label={t("settings.serverLabel")} hint={t("settings.serverLabelHint")}><CommitInput value={p.serverLabel ?? ""} onCommit={(v) => setP({ serverLabel: v })} /></Row>
+        <div className="rounded-lg p-3" style={{ background: "var(--lb-card)" }}>
+          <SecretInput field={{ name: "server_token", label: "settings.agentToken" }} isSet={names.includes("server_token")} onSaved={setNames} />
         </div>
       </Section>
       <Section title={t("settings.goals")}>

@@ -4,6 +4,7 @@
 import type {
   AiUsageData,
   ApiCounterData,
+  ServerData,
   CalendarData,
   GithubData,
   GmailData,
@@ -92,6 +93,24 @@ export const SAMPLE_PROVIDER_DATA: Partial<Record<ProviderId, unknown>> = {
   } satisfies GithubData,
   leetcode: { username: "winglass", solved: 412, easy: 160, medium: 210, hard: 42, streak: 14, maxStreak: 61 } satisfies LeetcodeData,
   api_counter: { value: 128_400, deltaToday: 2314, label: "API calls" } satisfies ApiCounterData,
+  server: {
+    label: "my-server",
+    host: "my-server",
+    uptimeSec: 2_493_124,
+    cores: 8,
+    cpuPercent: 23.5,
+    load: [1.8, 2.1, 2.4],
+    memory: { used: 15.1 * 1024 ** 3, total: 22.9 * 1024 ** 3 },
+    disk: { used: 165.9 * 1024 ** 3, total: 192.9 * 1024 ** 3 },
+    services: ["caddy", "docker", "api", "app-1", "app-2", "app-3"].map((name, i) => ({
+      name,
+      kind: i < 2 ? "systemd" : i === 2 ? "pm2" : "docker",
+      up: true,
+      expected: true,
+      status: i < 2 ? "active" : i === 2 ? "online" : "Up 4 days",
+      restarts: null,
+    })),
+  } satisfies ServerData,
   weather: {
     city: "New York",
     unit: "F",
