@@ -1,6 +1,6 @@
 [package]
 name = "winglass"
-version = "1.7.0"
+version = "1.7.1"
 description = "Floating smart widget dock for Windows"
 authors = ["Ayoub-Yone", "awizz"]
 license = "MIT"
