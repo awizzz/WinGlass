@@ -8,7 +8,7 @@
 // the Windows taskbar, its tray and its overflow flyout are never shown or clicked. winglass's own
 // entry opens winglass's Settings modal or runs the restore-taskbar-and-quit path.
 
-import { AppWindow, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, Power, Settings, type LucideIcon } from "lucide-react";
+import { AppWindow, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, Pin, PinOff, Power, Settings, type LucideIcon } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Popover, placeBeside } from "../components/ui";
@@ -17,7 +17,7 @@ import { getHub, useHub } from "../engine/DataHub";
 import { useI18n } from "../i18n";
 import { useCapture } from "../lib/hitRegions";
 import { errorMessage, ipc } from "../lib/ipc";
-import { usePreview } from "../lib/hooks";
+import { useLocalState, usePreview } from "../lib/hooks";
 import type { TrayAction, TrayIcon, WidgetProps } from "../types/winglass";
 
 const SAMPLE: TrayIcon[] = [
@@ -64,8 +64,8 @@ interface MenuState {
   rect: DOMRect;
 }
 
-function TrayMenu(props: { menu: MenuState; onAction: (icon: TrayIcon, action: TrayAction) => void; onClose: () => void }) {
-  const { menu, onAction, onClose } = props;
+function TrayMenu(props: { menu: MenuState; onAction: (icon: TrayIcon, action: TrayAction) => void; onClose: () => void; onDock: boolean; onToggleDock: () => void }) {
+  const { menu, onAction, onClose, onDock, onToggleDock } = props;
   const { t } = useI18n();
   const position = useHub((s) => s.position);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -149,6 +149,19 @@ function TrayMenu(props: { menu: MenuState; onAction: (icon: TrayIcon, action: T
           <span className="flex-1 truncate">{item.label}</span>
         </button>
       ))}
+      {!menu.icon.isSelf && (
+        <button
+          role="menuitem"
+          className="lb-menu-row flex h-[30px] w-full items-center gap-2.5 rounded-[8px] border-none bg-transparent px-2.5 text-left"
+          onClick={() => {
+            onClose();
+            onToggleDock();
+          }}
+        >
+          {onDock ? <PinOff size={14} className="shrink-0 opacity-80" /> : <Pin size={14} className="shrink-0 opacity-80" />}
+          <span className="flex-1 truncate">{onDock ? t("tray.offDock") : t("tray.onDock")}</span>
+        </button>
+      )}
     </div>,
     document.body,
   );
@@ -166,6 +179,9 @@ export function HiddenTrayButton({ preview: previewProp }: WidgetProps) {
   const [error, setError] = useState<string | null>(null);
   const [tip, setTip] = useState<{ name: string; x: number; y: number } | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  // Tray apps shown right on the dock, beside the chevron, like the taskbar's notification area.
+  const [onDock, setOnDock] = useLocalState<string[]>("winglass.trayOnDock", []);
+  const dockKey = (icon: TrayIcon) => (icon.exe || icon.name).toLowerCase();
 
   const load = useCallback(() => {
     if (getHub().fullscreen) return Promise.resolve();
@@ -190,6 +206,12 @@ export function HiddenTrayButton({ preview: previewProp }: WidgetProps) {
     const timer = window.setInterval(() => void load(), REFRESH_MS);
     return () => window.clearInterval(timer);
   }, [preview, open, load]);
+  // Icons on the dock follow their apps: refreshed now and then even while the card is closed.
+  useEffect(() => {
+    if (preview || onDock.length === 0) return;
+    const timer = window.setInterval(() => void load(), 10_000);
+    return () => window.clearInterval(timer);
+  }, [preview, onDock.length, load]);
 
   const closeCard = useCallback(() => {
     setOpen(false);
@@ -232,8 +254,30 @@ export function HiddenTrayButton({ preview: previewProp }: WidgetProps) {
   const Chevron = { bottom: ChevronUp, top: ChevronDown, left: ChevronRight, right: ChevronLeft }[position];
   const label = t("tray.showHidden");
 
+  const docked = list.filter((icon) => !icon.isSelf && onDock.includes(dockKey(icon)));
+
   return (
     <div className="flex h-full shrink-0 items-center">
+      {docked.map((icon) => (
+        <button
+          key={icon.id}
+          className="lb-icon-btn lb-focus flex h-full shrink-0 items-center justify-center rounded-[10px] border-none bg-transparent"
+          style={{ width: "calc(var(--lb-icon) + 2px)" }}
+          title={icon.name}
+          aria-label={icon.name}
+          onClick={(e) => {
+            e.stopPropagation();
+            run(icon, "open");
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setMenu({ icon, rect: e.currentTarget.getBoundingClientRect() });
+          }}
+        >
+          <TrayGlyph icon={icon} size={18} />
+        </button>
+      ))}
       <button
         ref={anchor}
         data-testid="tray-chevron"
@@ -312,7 +356,18 @@ export function HiddenTrayButton({ preview: previewProp }: WidgetProps) {
           </div>
         )}
       </Popover>
-      {menu && <TrayMenu menu={menu} onAction={run} onClose={closeMenu} />}
+      {menu && (
+        <TrayMenu
+          menu={menu}
+          onAction={run}
+          onClose={closeMenu}
+          onDock={onDock.includes(dockKey(menu.icon))}
+          onToggleDock={() => {
+            const key = dockKey(menu.icon);
+            setOnDock(onDock.includes(key) ? onDock.filter((k) => k !== key) : [...onDock, key]);
+          }}
+        />
+      )}
     </div>
   );
 }
