@@ -2,10 +2,6 @@
 
 What this fork is building next, in release order. Each release ships when CI is green; items move to the release notes once they are in.
 
-## 1.3: Clocks and time
-
-Flip clock, segment clock, minimal analog clock, big date, calendar page (day number), one more city in big digits (world time), "Today" (weekday, date, time and weather), "7 days" strip with today's temperature, clock and weather in three colour blocks, day, month and year progress, and a countdown timer with saved lengths.
-
 ## 1.4: Markets and money
 
 Crypto (Binance pairs, 24 h change and the day's line), stock chart and a three-ticker watchlist, currency converter. Revenue from Shopify, Lemon Squeezy, Paddle and Gumroad, a total of every connected store against a monthly goal, and 14-day chart variants of each revenue tile.
