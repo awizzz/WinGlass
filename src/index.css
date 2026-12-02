@@ -1693,3 +1693,17 @@ html[data-eco="true"] .lb-frame-preset {
     animation: none;
   }
 }
+
+/* ===== awizz fork: an app asking for attention (win32/shell_hook.rs) ===== */
+.wg-attention {
+  background: rgb(255 159 10 / 0.28);
+  animation: wg-attention 1s ease-in-out 3;
+}
+@keyframes wg-attention {
+  50% { background: rgb(255 159 10 / 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-attention {
+    animation: none;
+  }
+}

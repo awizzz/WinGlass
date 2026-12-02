@@ -55,6 +55,21 @@ pub async fn app_open_location(app_id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn attention_windows() -> Vec<i64> {
+    crate::win32::shell_hook::attention()
+}
+
+#[tauri::command]
+pub async fn app_recent_files(app_id: String) -> Result<Vec<crate::win32::jump_list::RecentItem>, String> {
+    blocking(move || crate::win32::jump_list::recent(&app_id)).await
+}
+
+#[tauri::command]
+pub async fn app_open_recent_file(app_id: String, path: String) -> Result<(), String> {
+    blocking(move || crate::win32::jump_list::open(&app_id, &path)).await
+}
+
+#[tauri::command]
 pub fn keep_awake(on: Option<bool>) -> bool {
     match on {
         Some(on) => system_tiles::set_keep_awake(on),

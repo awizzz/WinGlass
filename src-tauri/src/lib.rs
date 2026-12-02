@@ -272,6 +272,9 @@ pub fn run() {
             fork_commands::set_wallpaper,
             fork_commands::app_end_task,
             fork_commands::app_open_location,
+            fork_commands::attention_windows,
+            fork_commands::app_recent_files,
+            fork_commands::app_open_recent_file,
         ])
         .on_window_event(|window, event| match event {
             WindowEvent::CloseRequested { api, .. } => {
@@ -339,6 +342,7 @@ pub fn run() {
             window_manager::start_fullscreen_watch(handle.clone());
             updater::start(handle.clone());
             win32::app_hotkeys::start(handle.clone());
+            win32::shell_hook::start(handle.clone());
             graphics::start(handle.clone());
             graphics::configure(&handle, settings.uses_glass_capture());
             win32::memory::start();
