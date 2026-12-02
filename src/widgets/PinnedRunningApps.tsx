@@ -6,6 +6,7 @@
 // order), then unpinned apps in launch order (backend `LAUNCH_ORDER`); focus only moves the indicator.
 
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AppWindow as AppWindowIcon, FolderOpen, OctagonX, Pin, PinOff, X } from "lucide-react";
@@ -409,9 +410,19 @@ export function PinnedRunningApps({ preview: previewProp }: WidgetProps) {
     };
   }, [preview, reloadKey]);
 
+  // Win+1 … Win+0 (win32/app_hotkeys.rs): the same as clicking that app.
+  const groupRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (preview) return;
+    const off = listen<number>("fork:app-hotkey", ({ payload }) => {
+      groupRef.current?.querySelectorAll<HTMLButtonElement>("[data-app-id]")[payload]?.click();
+    });
+    return () => void off.then((unlisten) => unlisten());
+  }, [preview]);
+
   return (
     <div className={`flex shrink-0 items-center ${vertical ? "w-full flex-col" : "h-full"}`} title={error ?? undefined}>
-      <div data-mag-group="apps" className={`flex items-center gap-[2px] ${vertical ? "w-full flex-col" : "h-full"}`}>
+      <div ref={groupRef} data-mag-group="apps" className={`flex items-center gap-[2px] ${vertical ? "w-full flex-col" : "h-full"}`}>
         {apps.map((app) => (
           <AppButton key={app.id} app={app} onError={setError} onHoverStart={hoverStart} onHoverEnd={scheduleClose} onDismissPreview={dismissPreview} onChanged={reload} dropTarget={dropId === app.id} dropCount={drops[app.id] ?? 0} />
         ))}

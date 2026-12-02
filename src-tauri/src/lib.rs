@@ -338,6 +338,7 @@ pub fn run() {
             window_manager::start_hit_testing();
             window_manager::start_fullscreen_watch(handle.clone());
             updater::start(handle.clone());
+            win32::app_hotkeys::start(handle.clone());
             graphics::start(handle.clone());
             graphics::configure(&handle, settings.uses_glass_capture());
             win32::memory::start();
