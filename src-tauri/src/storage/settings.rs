@@ -94,6 +94,12 @@ pub struct ProviderConfig {
     pub server_url: String,
     /// Name shown on the tile; the server's hostname when empty.
     pub server_label: String,
+    /// Binance pairs for the Crypto tile, e.g. "BTCUSDT" (three at most).
+    pub crypto_pairs: Vec<String>,
+    /// Yahoo Finance tickers for the stock tiles, e.g. "AAPL", "^GSPC", "MC.PA".
+    pub stock_tickers: Vec<String>,
+    /// Shopify shop, "mystore" or "mystore.myshopify.com".
+    pub shopify_domain: String,
     pub weather_latitude: f64,
     pub weather_longitude: f64,
     pub weather_city: String,
@@ -120,6 +126,9 @@ impl Default for ProviderConfig {
             api_counter_label: "API calls".into(),
             server_url: String::new(),
             server_label: String::new(),
+            crypto_pairs: vec!["BTCUSDT".into(), "ETHUSDT".into(), "SOLUSDT".into()],
+            stock_tickers: vec!["AAPL".into(), "MSFT".into(), "NVDA".into()],
+            shopify_domain: String::new(),
             weather_latitude: 40.7128,
             weather_longitude: -74.0060,
             weather_city: "New York".into(),

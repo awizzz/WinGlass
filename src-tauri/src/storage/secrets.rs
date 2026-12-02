@@ -31,6 +31,10 @@ pub const KNOWN_SECRETS: &[&str] = &[
     "instagram_access_token",
     "api_counter_token",
     "server_token",
+    "shopify_access_token",
+    "lemonsqueezy_api_key",
+    "paddle_api_key",
+    "gumroad_access_token",
     "ics_urls",
 ];
 

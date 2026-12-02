@@ -16,7 +16,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::{accounts, ical_parser, prayer_times, server};
+use super::{accounts, ical_parser, markets, prayer_times, server, stores};
 use crate::AppState;
 use crate::storage::secrets;
 use crate::storage::settings::Settings;
@@ -24,6 +24,7 @@ use crate::storage::settings::Settings;
 pub const PROVIDERS: &[&str] = &[
     "claude", "chatgpt", "gemini", "grok", "deepseek", "glm", "stripe", "polar", "dodo", "datafast", "gmail", "x",
     "youtube", "instagram", "tiktok", "github", "leetcode", "api_counter", "weather", "calendar", "prayer", "server",
+    "crypto", "stocks", "currency", "shopify", "lemonsqueezy", "paddle", "gumroad",
 ];
 
 #[derive(Debug, Clone, Serialize)]
@@ -76,6 +77,13 @@ impl Ctx {
     }
     fn kv_set(&self, key: &str, value: &str) {
         let _ = self.app.state::<AppState>().db.kv_set(key, value);
+    }
+    /// Is one of these widgets on the dock? Keyless market data is only fetched while it is.
+    fn on_dock(&self, widget_ids: &[&str]) -> bool {
+        self.kv_get("layout")
+            .and_then(|json| serde_json::from_str::<Value>(&json).ok())
+            .and_then(|layout| layout.as_array().cloned())
+            .is_some_and(|items| items.iter().any(|item| item["widgetId"].as_str().is_some_and(|id| widget_ids.contains(&id))))
     }
 }
 
@@ -387,26 +395,26 @@ async fn fetch_glm(ctx: &Ctx) -> R<Outcome> {
 // Revenue
 // ---------------------------------------------------------------------------------------------
 
-const ZERO_DECIMAL: &[&str] = &["bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf"];
+pub(crate) const ZERO_DECIMAL: &[&str] = &["bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf"];
 
 /// 60 daily buckets ending today (index 59 = today), in major units.
-struct Buckets {
-    daily: [f64; 60],
-    today: NaiveDate,
+pub(crate) struct Buckets {
+    pub(crate) daily: [f64; 60],
+    pub(crate) today: NaiveDate,
 }
 
 impl Buckets {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self { daily: [0.0; 60], today: Local::now().date_naive() }
     }
-    fn add(&mut self, at: DateTime<Utc>, amount: f64) {
+    pub(crate) fn add(&mut self, at: DateTime<Utc>, amount: f64) {
         let day = at.with_timezone(&Local).date_naive();
         let age = (self.today - day).num_days();
         if (0..60).contains(&age) {
             self.daily[(59 - age) as usize] += amount;
         }
     }
-    fn into_value(self, provider: &str, currency: &str, net30: Option<f64>, goal: f64) -> Value {
+    pub(crate) fn into_value(self, provider: &str, currency: &str, net30: Option<f64>, goal: f64) -> Value {
         let current: f64 = self.daily[30..].iter().sum();
         let previous: f64 = self.daily[..30].iter().sum();
         let delta = if previous.abs() > f64::EPSILON { (current - previous) / previous.abs() * 100.0 } else { 0.0 };
@@ -423,7 +431,7 @@ impl Buckets {
     }
 }
 
-fn since_60d() -> DateTime<Utc> {
+pub(crate) fn since_60d() -> DateTime<Utc> {
     let start = Local::now().date_naive() - ChronoDuration::days(59);
     Local
         .from_local_datetime(&start.and_hms_opt(0, 0, 0).unwrap_or_default())
@@ -882,6 +890,49 @@ async fn fetch_leetcode(ctx: &Ctx) -> R<Outcome> {
     })))
 }
 
+const NOT_ON_DOCK: &str = "Add the widget to the dock";
+
+async fn fetch_crypto(ctx: &Ctx) -> R<Outcome> {
+    if !ctx.on_dock(&["crypto"]) {
+        return Ok(Outcome::Unconfigured(NOT_ON_DOCK.into()));
+    }
+    markets::crypto(&ctx.settings.providers.crypto_pairs).await.map(Outcome::Data)
+}
+
+async fn fetch_stocks(ctx: &Ctx) -> R<Outcome> {
+    if !ctx.on_dock(&["stock-chart", "stock-watchlist"]) {
+        return Ok(Outcome::Unconfigured(NOT_ON_DOCK.into()));
+    }
+    markets::stocks(&ctx.settings.providers.stock_tickers).await.map(Outcome::Data)
+}
+
+async fn fetch_currency(ctx: &Ctx) -> R<Outcome> {
+    if !ctx.on_dock(&["currency", "total-revenue"]) {
+        return Ok(Outcome::Unconfigured(NOT_ON_DOCK.into()));
+    }
+    markets::currency().await.map(Outcome::Data)
+}
+
+async fn fetch_store(ctx: &Ctx, id: &str) -> R<Outcome> {
+    let goal = ctx.settings.providers.revenue_goal;
+    let (secret, hint) = match id {
+        "shopify" => ("shopify_access_token", "Add your shop's domain and an Admin API access token"),
+        "lemonsqueezy" => ("lemonsqueezy_api_key", "Add a Lemon Squeezy API key"),
+        "paddle" => ("paddle_api_key", "Add a Paddle API key with read access to transactions"),
+        _ => ("gumroad_access_token", "Add a Gumroad access token"),
+    };
+    let Some(key) = ctx.secret(secret) else {
+        return Ok(Outcome::Unconfigured(hint.into()));
+    };
+    match id {
+        "shopify" => stores::shopify(&ctx.settings.providers.shopify_domain, &key, goal).await,
+        "lemonsqueezy" => stores::lemon_squeezy(&key, goal).await,
+        "paddle" => stores::paddle(&key, goal).await,
+        _ => stores::gumroad(&key, goal).await,
+    }
+    .map(Outcome::Data)
+}
+
 async fn fetch_server(ctx: &Ctx) -> R<Outcome> {
     let url = ctx.settings.providers.server_url.trim();
     if url.is_empty() {
@@ -1064,7 +1115,7 @@ fn sim_reset(hours: i64) -> Option<String> {
     Some((Utc::now() + ChronoDuration::hours(hours)).with_minute(0).unwrap_or_else(Utc::now).to_rfc3339())
 }
 
-fn sim_revenue(provider: &str, base: f64, goal: f64) -> Value {
+pub(crate) fn sim_revenue(provider: &str, base: f64, goal: f64) -> Value {
     let mut b = Buckets::new();
     let today = b.today;
     for i in 0..60 {
@@ -1157,6 +1208,13 @@ fn simulate(id: &str, settings: &Settings) -> Option<Value> {
         }
         "prayer" => prayer_times::simulate(&settings.prayer),
         "server" => server::simulate(&settings.providers.server_label),
+        "crypto" => markets::simulate_crypto(),
+        "stocks" => markets::simulate_stocks(),
+        "currency" => markets::simulate_currency(),
+        "shopify" => sim_revenue("Shopify", 2140.0, goal),
+        "lemonsqueezy" => sim_revenue("Lemon Squeezy", 1320.0, goal),
+        "paddle" => sim_revenue("Paddle", 1880.0, goal),
+        "gumroad" => sim_revenue("Gumroad", 640.0, goal),
         _ => return None,
     })
 }
@@ -1189,6 +1247,10 @@ async fn fetch_one(ctx: &Ctx, id: &str) -> R<Outcome> {
         "calendar" => fetch_calendar(ctx).await,
         "prayer" => fetch_prayer(ctx).await,
         "server" => fetch_server(ctx).await,
+        "crypto" => fetch_crypto(ctx).await,
+        "stocks" => fetch_stocks(ctx).await,
+        "currency" => fetch_currency(ctx).await,
+        "shopify" | "lemonsqueezy" | "paddle" | "gumroad" => fetch_store(ctx, id).await,
         other => Err(format!("unknown provider '{other}'")),
     }
 }
@@ -1256,8 +1318,10 @@ pub fn start(app: AppHandle) {
             if simulation || minute % poll == 0 {
                 refresh_all(&app).await;
             } else {
-                // A server going down should not wait for the next five-minute round.
-                refresh(&app, "server").await;
+                // A server going down or a price moving should not wait for the next five-minute round.
+                for id in ["server", "crypto", "stocks"] {
+                    refresh(&app, id).await;
+                }
                 if minute % 30 == 0 {
                     refresh(&app, "weather").await;
                 }
