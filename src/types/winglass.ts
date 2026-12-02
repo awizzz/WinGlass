@@ -492,6 +492,11 @@ export interface WeatherData {
   hourly: WeatherHour[];
   /** 7 days, today first. */
   daily?: WeatherDay[];
+  /** Details for the fork's Weather Details tile (wind in km/h, or mph with °F). */
+  feelsLike?: number | null;
+  humidity?: number | null;
+  wind?: number | null;
+  rainChance?: number | null;
 }
 
 export interface WeatherDay {

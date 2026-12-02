@@ -160,6 +160,10 @@ export const SAMPLE_PROVIDER_DATA: Partial<Record<ProviderId, unknown>> = {
     current: 36,
     code: 1,
     isDay: true,
+    feelsLike: 31,
+    humidity: 62,
+    wind: 12,
+    rainChance: 20,
     high: 38,
     low: 29,
     hourly: Array.from({ length: 12 }, (_, i) => ({
